@@ -57,17 +57,8 @@
         </div>
 
         <section class="dashboard-journey" aria-labelledby="dashboard-journey-title">
-  <div class="dashboard-journey-copy">
-    <span class="section-kicker">واصل التقدّم</span>
-    <h2 id="dashboard-journey-title">رحلة الفارس</h2>
-    <p id="home-campaign-next">وادي النور — بوابة النور</p>
-    <div class="dashboard-progress"><span id="home-campaign-progress"></span></div>
-    <small><strong id="home-campaign-stars">0</strong> نجمة <i>•</i> <span id="home-campaign-completed">0 من 12 مرحلة</span></small>
-  </div>
-  <div class="dashboard-journey-actions">
-    <button class="btn btn-gold" type="button" data-action="campaign">افتح الخريطة <span>←</span></button>
-    <button class="btn btn-outline" type="button" data-action="continue-campaign">واصل المرحلة <span>↗</span></button>
-  </div>
+  <div class="dashboard-journey-copy"><span class="section-kicker">واصل التقدّم</span><h2 id="dashboard-journey-title">رحلة الفارس</h2><p id="home-campaign-next">وادي النور — بوابة النور</p><div class="dashboard-progress"><span id="home-campaign-progress"></span></div><small><strong id="home-campaign-stars">0</strong> نجمة <i>•</i> <span id="home-campaign-completed">0 من 12 مرحلة</span></small></div>
+  <div class="dashboard-journey-actions"><button class="btn btn-gold" type="button" data-action="campaign">افتح الخريطة <span>←</span></button><button class="btn btn-outline" type="button" data-action="continue-campaign">واصل المرحلة <span>↗</span></button></div>
 </section>
 
         <section class="home-footer-grid">
@@ -83,6 +74,50 @@
         </section>
       </section>
 
+      <section class="screen" id="screen-play" aria-labelledby="play-page-title">
+  <div class="page-heading play-page-heading"><div class="page-heading-mark">✦</div><div><span class="section-kicker">اختر مغامرتك التالية</span><h1 id="play-page-title">ساحة اللعب</h1><p>جولات متنوعة، مجالات معرفية، وتحديات تناسب وقتك.</p></div></div>
+  <section class="play-hero"><div class="play-hero-copy"><span class="play-hero-kicker">ابدأ من هنا</span><h2>جولة في كل المعارف</h2><p>اختبر ثقافتك في جولة تجمع أسئلة من جميع المجالات.</p><button class="btn btn-gold" type="button" data-action="start-mixed">ابدأ جولة شاملة <span>←</span></button></div><div class="play-hero-art" aria-hidden="true"><span class="play-art-orbit orbit-one"></span><span class="play-art-orbit orbit-two"></span><span class="play-art-symbol">♜</span><small>KNOWLEDGE<br>ARENA</small></div></section>
+  <section class="play-quick-links" aria-label="أقسام اللعب"><button class="play-quick-link" data-action="campaign"><span class="quick-link-icon">♛</span><span><strong>رحلة المراحل</strong><small>12 مرحلة • 4 ميادين</small></span><b>←</b></button><button class="play-quick-link" data-action="review"><span class="quick-link-icon quick-review">✧</span><span><strong>دفتر المراجعة</strong><small>ثبّت معلوماتك السابقة</small></span><b>←</b></button></section>
+  <section class="mode-section" aria-labelledby="modes-title">
+          <div class="section-heading"><div><span class="section-kicker">بدّل طريقة المنافسة</span><h2 id="modes-title">أنماط التحدّي</h2></div></div>
+          <div class="mode-deck">
+            <article class="mode-card mode-daily"><div class="mode-icon">☼</div><div class="mode-copy"><span>تحدٍ جديد كل يوم</span><h3>مهمة اليوم</h3><p>10 أسئلة ومكافأة يومية.</p></div><button type="button" data-action="daily" aria-label="ابدأ مهمة اليوم">العب الآن <b>←</b></button></article>
+            <article class="mode-card mode-speed"><div class="mode-icon">ϟ</div><div class="mode-copy"><span>اختبر سرعة بديهتك</span><h3>سباق السرعة</h3><p>10 ثوانٍ لكل سؤال.</p></div><button type="button" data-action="speed" aria-label="ابدأ سباق السرعة">ابدأ السباق <b>←</b></button></article>
+            <article class="mode-card mode-live"><div class="mode-icon">⚔</div><div class="mode-copy"><span>تحدّ الأصدقاء مباشرة</span><h3>الميدان المباشر</h3><p>غرف خاصة ورمز دعوة.</p></div><button type="button" data-action="rooms" aria-label="افتح الميدان المباشر">ادخل الميدان <b>←</b></button></article>
+          </div>
+        </section>
+
+        
+  <section class="free-play-section" aria-labelledby="free-play-title">
+          <div class="section-heading"><div><span class="section-kicker">تدرّب دون فتح مراحل</span><h2 id="free-play-title">اختر مجالاً معرفياً</h2></div><button class="text-link" data-action="start-mixed">جولة شاملة <span>←</span></button></div>
+          <div class="category-grid" id="category-grid">
+            <button class="category-card category-jade" data-category="quran"><span class="category-symbol">۞</span><span class="category-meta"><strong>القرآن الكريم</strong><small>آيات وسور وتدبّر</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+            <button class="category-card category-gold" data-category="seerah"><span class="category-symbol">ﷺ</span><span class="category-meta"><strong>السيرة النبوية</strong><small>مواقف ومحطات مضيئة</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+            <button class="category-card category-teal" data-category="worship"><span class="category-symbol">☪</span><span class="category-meta"><strong>العبادات والفقه</strong><small>أحكام ومعارف أساسية</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+            <button class="category-card category-bronze" data-category="history"><span class="category-symbol">✦</span><span class="category-meta"><strong>التاريخ الإسلامي</strong><small>حضارة وشخصيات وأحداث</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          </div>
+        </section>
+
+        
+</section>
+<section class="screen" id="screen-campaign" aria-label="خريطة رحلة الفارس">
+  <div class="page-heading"><button class="icon-button back-button" data-action="play-hub" aria-label="العودة إلى ساحة اللعب">→</button><div><span class="section-kicker">المغامرة الرئيسية</span><h1>خريطة المراحل</h1><p>افتح الميادين واجمع النجوم حتى تصل إلى لقب النخبة.</p></div></div>
+  <section class="campaign-panel" aria-labelledby="campaign-title">
+          <div class="campaign-heading-row">
+            <div><span class="section-kicker">طور المغامرة • العب وافتح التالي</span><h2 id="campaign-title">رحلة الفارس</h2><p>أكمل كل مرحلة، اجمع النجوم، وافتح البوابة التالية.</p></div>
+            <div class="campaign-trophy"><strong id="campaign-stars">0</strong><span>نجمة من 36</span><small id="campaign-completed">0 / 12 مرحلة</small></div>
+          </div>
+          <div class="campaign-overall-track" role="progressbar" aria-label="تقدم الحملة" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><span id="campaign-progress-fill"></span></div>
+          <div class="campaign-next-card">
+            <div><small>بوابتك التالية</small><strong id="campaign-next-label">وادي النور — بوابة النور</strong></div>
+            <button class="campaign-continue-button" type="button" data-action="continue-campaign">واصل اللعب <span>←</span></button>
+          </div>
+          <div class="campaign-map" id="campaign-map" aria-live="polite"></div>
+          <p class="campaign-rule-note">كل مرحلة تضم 6 أسئلة. تحتاج إلى 4 إجابات صحيحة لفتح التالية. المرحلة الأخيرة في كل ميدان اختبار نخبة بوقت أقصر.</p>
+        </section>
+
+        
+</section>
       <section class="screen" id="screen-quiz" aria-label="شاشة المسابقة">
         <div class="quiz-topline"><button class="icon-button back-button" data-action="quit-quiz" aria-label="العودة">→</button><div class="quiz-top-title"><span class="section-kicker" id="quiz-mode-label">تحدّي فردي</span><strong id="quiz-category-title">ميدان المعرفة</strong></div><div class="timer-chip" id="timer-chip"><span class="timer-dot"></span><strong id="timer-value">20</strong><small>ث</small></div></div>
         <div class="quiz-progress-wrap"><div class="quiz-progress-meta"><span id="question-counter">السؤال 1 من 10</span><span id="quiz-score">0 نقطة</span></div><div class="quiz-progress" role="progressbar" aria-label="تقدّم المسابقة" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="quiz-progress-fill"></span></div></div>
@@ -108,64 +143,7 @@
       <section class="screen" id="screen-result" aria-label="نتيجة المسابقة">
         <div class="result-card">
           <div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div>
-          <div class="result-me<section class="screen" id="screen-play" aria-labelledby="play-page-title">
-  <div class="page-heading play-page-heading">
-    <div class="page-heading-mark">✦</div>
-    <div><span class="section-kicker">اختر مغامرتك التالية</span><h1 id="play-page-title">ساحة اللعب</h1><p>جولات متنوعة، مجالات معرفية، وتحديات تناسب وقتك.</p></div>
-  </div>
-  <section class="play-hero">
-    <div class="play-hero-copy"><span class="play-hero-kicker">ابدأ من هنا</span><h2>جولة في كل المعارف</h2><p>اختبر ثقافتك في جولة تجمع أسئلة من جميع المجالات.</p><button class="btn btn-gold" type="button" data-action="start-mixed">ابدأ جولة شاملة <span>←</span></button></div>
-    <div class="play-hero-art" aria-hidden="true"><span class="play-art-orbit orbit-one"></span><span class="play-art-orbit orbit-two"></span><span class="play-art-symbol">♜</span><small>KNOWLEDGE<br>ARENA</small></div>
-  </section>
-  <section class="play-quick-links" aria-label="أقسام اللعب">
-    <button class="play-quick-link" data-action="campaign"><span class="quick-link-icon">♛</span><span><strong>رحلة المراحل</strong><small>12 مرحلة • 4 ميادين</small></span><b>←</b></button>
-    <button class="play-quick-link" data-action="review"><span class="quick-link-icon quick-review">✧</span><span><strong>دفتر المراجعة</strong><small>ثبّت معلوماتك السابقة</small></span><b>←</b></button>
-  </section>
-  <section class="mode-section" aria-labelledby="modes-title">
-          <div class="section-heading"><div><span class="section-kicker">بدّل طريقة المنافسة</span><h2 id="modes-title">أنماط التحدّي</h2></div></div>
-          <div class="mode-deck">
-            <article class="mode-card mode-daily"><div class="mode-icon">☼</div><div class="mode-copy"><span>تحدٍ جديد كل يوم</span><h3>مهمة اليوم</h3><p>10 أسئلة ومكافأة يومية.</p></div><button type="button" data-action="daily" aria-label="ابدأ مهمة اليوم">العب الآن <b>←</b></button></article>
-            <article class="mode-card mode-speed"><div class="mode-icon">ϟ</div><div class="mode-copy"><span>اختبر سرعة بديهتك</span><h3>سباق السرعة</h3><p>10 ثوانٍ لكل سؤال.</p></div><button type="button" data-action="speed" aria-label="ابدأ سباق السرعة">ابدأ السباق <b>←</b></button></article>
-            <article class="mode-card mode-live"><div class="mode-icon">⚔</div><div class="mode-copy"><span>تحدّ الأصدقاء مباشرة</span><h3>الميدان المباشر</h3><p>غرف خاصة ورمز دعوة.</p></div><button type="button" data-action="rooms" aria-label="افتح الميدان المباشر">ادخل الميدان <b>←</b></button></article>
-          </div>
-        </section>
-
-        
-  <section class="free-play-section" aria-labelledby="free-play-title">
-          <div class="section-heading"><div><span class="section-kicker">تدرّب دون فتح مراحل</span><h2 id="free-play-title">اختر مجالاً معرفياً</h2></div><button class="text-link" data-action="start-mixed">جولة شاملة <span>←</span></button></div>
-          <div class="category-grid" id="category-grid">
-            <button class="category-card category-jade" data-category="quran"><span class="category-symbol">۞</span><span class="category-meta"><strong>القرآن الكريم</strong><small>آيات وسور وتدبّر</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-            <button class="category-card category-gold" data-category="seerah"><span class="category-symbol">ﷺ</span><span class="category-meta"><strong>السيرة النبوية</strong><small>مواقف ومحطات مضيئة</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-            <button class="category-card category-teal" data-category="worship"><span class="category-symbol">☪</span><span class="category-meta"><strong>العبادات والفقه</strong><small>أحكام ومعارف أساسية</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-            <button class="category-card category-bronze" data-category="history"><span class="category-symbol">✦</span><span class="category-meta"><strong>التاريخ الإسلامي</strong><small>حضارة وشخصيات وأحداث</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-          </div>
-        </section>
-
-        
-</section>
-<section class="screen" id="screen-campaign" aria-label="خريطة رحلة الفارس">
-  <div class="page-heading">
-    <button class="icon-button back-button" data-action="play-hub" aria-label="العودة إلى ساحة اللعب">→</button>
-    <div><span class="section-kicker">المغامرة الرئيسية</span><h1>خريطة المراحل</h1><p>افتح الميادين واجمع النجوم حتى تصل إلى لقب النخبة.</p></div>
-  </div>
-  <section class="campaign-panel" aria-labelledby="campaign-title">
-          <div class="campaign-heading-row">
-            <div><span class="section-kicker">طور المغامرة • العب وافتح التالي</span><h2 id="campaign-title">رحلة الفارس</h2><p>أكمل كل مرحلة، اجمع النجوم، وافتح البوابة التالية.</p></div>
-            <div class="campaign-trophy"><strong id="campaign-stars">0</strong><span>نجمة من 36</span><small id="campaign-completed">0 / 12 مرحلة</small></div>
-          </div>
-          <div class="campaign-overall-track" role="progressbar" aria-label="تقدم الحملة" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><span id="campaign-progress-fill"></span></div>
-          <div class="campaign-next-card">
-            <div><small>بوابتك التالية</small><strong id="campaign-next-label">وادي النور — بوابة النور</strong></div>
-            <button class="campaign-continue-button" type="button" data-action="continue-campaign">واصل اللعب <span>←</span></button>
-          </div>
-          <div class="campaign-map" id="campaign-map" aria-live="polite"></div>
-          <p class="campaign-rule-note">كل مرحلة تضم 6 أسئلة. تحتاج إلى 4 إجابات صحيحة لفتح التالية. المرحلة الأخيرة في كل ميدان اختبار نخبة بوقت أقصر.</p>
-        </section>
-
-        
-</section>
-
-      dal"><span id="result-medal-icon">♛</span></div>
+          <div class="result-medal"><span id="result-medal-icon">♛</span></div>
           <span class="section-kicker" id="result-kicker">أحسنت يا فارس</span>
           <h1 id="result-title">إنجاز رائع!</h1>
           <p id="result-subtitle">كل جولة تزيدك معرفة وخبرة.</p>
@@ -192,12 +170,7 @@
         <div class="room-hero"><div class="room-emblem">⚔</div><div><span class="pill pill-gold">تحدّي الأصدقاء</span><h2>من فارس الميدان؟</h2><p>أنشئ غرفة خاصة أو انضم إلى غرفة برمز الدعوة.</p></div></div>
         <div class="room-setup-grid" id="room-setup-grid">
           <article class="room-action-card"><span class="room-action-icon">＋</span><h3>أنشئ غرفة</h3><p>أنت المضيف. اختر الميدان وشارك الرمز مع أصدقائك.</p><label for="room-name">اسمك في المسابقة</label><input id="room-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><label for="room-category">مجال الأسئلة</label><select id="room-category"><option value="all">كل المجالات</option><option value="quran">القرآن الكريم</option><option value="seerah">السيرة النبوية</option><option value="worship">العبادات والفقه</option><option value="history">التاريخ الإسلامي</option></select><button class="btn btn-gold btn-full" data-action="create-room">إنشاء غرفة مباشرة</button></article>
-          <article class="room-action-card join-card"><span class="room-action-icon">⇥</span><h3>انضم إلى غرفة</h3><p>أدخل رمزاً من 6 أحرف وصِل إلى منافسيك.</p><label for="join-code">رمز الغرفة</label><input id="join-code" class="code-input" maxlength="6" p
-        <section class="profile-tool-links" aria-label="أدوات الفارس">
-  <button class="profile-tool-link" data-action="review"><span class="profile-tool-icon">✧</span><span><strong>دفتر المراجعة</strong><small>أخطاؤك وأسئلتك المحفوظة</small></span><b>←</b></button>
-  <button class="profile-tool-link" data-action="campaign"><span class="profile-tool-icon profile-tool-gold">♛</span><span><strong>إنجازات الحملة</strong><small>تابع النجوم والمراحل المفتوحة</small></span><b>←</b></button>
-</section>
-        laceholder="مثال: A7K2Q9" autocapitalize="characters" autocomplete="off"><label for="join-name">اسمك في المسابقة</label><input id="join-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><button class="btn btn-outline btn-full" data-action="join-room">انضم الآن <span>←</span></button></article>
+          <article class="room-action-card join-card"><span class="room-action-icon">⇥</span><h3>انضم إلى غرفة</h3><p>أدخل رمزاً من 6 أحرف وصِل إلى منافسيك.</p><label for="join-code">رمز الغرفة</label><input id="join-code" class="code-input" maxlength="6" placeholder="مثال: A7K2Q9" autocapitalize="characters" autocomplete="off"><label for="join-name">اسمك في المسابقة</label><input id="join-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><button class="btn btn-outline btn-full" data-action="join-room">انضم الآن <span>←</span></button></article>
         </div>
         <div class="room-config-note"><span>ⓘ</span><p>الاتصال بين الأجهزة يحتاج إعداد Firebase ونشر قواعد الحماية الموجودة في firebase-rules.json. <button class="inline-link" data-action="firebase-settings">إعداد الاتصال</button></p></div>
         <div class="room-panel" id="room-panel" hidden>
@@ -215,6 +188,10 @@
         <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">رحلتك في المعرفة</span><h1>ملف الفارس</h1><p>تابع تقدّمك واجمع الأوسمة في كل جولة.</p></div></div>
         <div class="profile-hero"><div class="profile-avatar" id="profile-avatar">ف</div><div class="profile-main"><span class="pill pill-gold" id="profile-rank">الفارس المبتدئ</span><h2 id="profile-name">فارس المعرفة</h2><p id="profile-level-text">المستوى 1 • 0 نقطة خبرة</p></div><button class="icon-button" data-action="edit-name" aria-label="تعديل الاسم">✎</button></div>
         <div class="profile-stats-grid"><div><strong id="profile-games">0</strong><small>جولات مكتملة</small></div><div><strong id="profile-correct">0</strong><small>إجابات صحيحة</small></div><div><strong id="profile-best">0</strong><small>أفضل نتيجة</small></div><div><strong id="profile-streak">0</strong><small>سلسلة أيام</small></div></div>
+        <section class="profile-tool-links" aria-label="أدوات الفارس">
+  <button class="profile-tool-link" data-action="review"><span class="profile-tool-icon">✧</span><span><strong>دفتر المراجعة</strong><small>أخطاؤك وأسئلتك المحفوظة</small></span><b>←</b></button>
+  <button class="profile-tool-link" data-action="campaign"><span class="profile-tool-icon profile-tool-gold">♛</span><span><strong>إنجازات الحملة</strong><small>تابع النجوم والمراحل المفتوحة</small></span><b>←</b></button>
+</section>
         <div class="section-heading"><div><span class="section-kicker">مكتبة التميّز</span><h2>أوسمتك</h2></div></div><div id="all-achievements" class="achievement-grid"></div>
         <div class="section-heading profile-history-heading"><div><span class="section-kicker">آخر المنافسات</span><h2>سجل الجولات</h2></div><button class="text-link" data-action="clear-history">مسح السجل</button></div><div id="history-list" class="history-list"></div>
         <div class="settings-row"><div><strong>المؤثرات الصوتية</strong><small>أصوات هادئة أثناء اللعب</small></div><button class="toggle-switch" id="profile-sound-toggle" data-action="toggle-sound" role="switch" aria-checked="true"><span></span></button></div>
