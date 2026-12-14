@@ -94,3 +94,7 @@ assert.ok(rules.rules.rooms.$room['.validate'].includes('hasChildren'), 'Room re
 assert.ok(rules.rules.rooms.$room.players['.validate'].includes('<= 8'), 'Rooms must be limited to eight players');
 assert.ok(rules.rules.rooms.$room.answers.$uid.$questionIndex['.validate'].includes('<= 3'), 'Submitted choices must be within the four options');
 console.log('OK: Arabic app shell, unique DOM IDs, manifest, Capacitor config, Android workflow and authenticated room rules.');
+
+assert.ok(js.includes('function toggleHaptics()'));
+assert.ok(js.includes('haptics: raw.haptics !== false'));
+assert.ok(html.includes('profile-haptics-toggle'));
