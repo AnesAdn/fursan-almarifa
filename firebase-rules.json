@@ -3,12 +3,13 @@
     "rooms": {
       "$room": {
         ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid && newData.child('players').child(auth.uid).exists()) || (data.exists() && data.child('hostUid').val() == auth.uid))",
-        ".validate": "newData.hasChildren(['hostUid', 'status', 'category', 'createdAt', 'players'])",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('hostUid').val() == auth.uid && newData.child('players').hasChild(auth.uid)) || (data.exists() && !newData.exists() && data.child('hostUid').val() == auth.uid))",
+        ".validate": "newData.hasChildren(['hostUid', 'status', 'category', 'createdAt', 'players']) && newData.child('players').hasChild(newData.child('hostUid').val())",
         "hostUid": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
         },
         "status": {
+          ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid",
           ".validate": "newData.isString() && (newData.val() == 'lobby' || newData.val() == 'playing' || newData.val() == 'finished')"
         },
         "category": {
@@ -18,9 +19,9 @@
           ".validate": "newData.isNumber() && newData.val() <= now + 60000"
         },
         "players": {
-          ".validate": "newData.numChildren() >= 1 && newData.numChildren() <= 8 && newData.hasChild(root.child('rooms').child($room).child('hostUid').val())",
+          ".validate": "newData.numChildren() >= 1 && newData.numChildren() <= 8",
           "$uid": {
-            ".write": "auth != null && ((auth.uid == $uid && (!newData.exists() || data.exists() || root.child('rooms').child($room).child('players').numChildren() < 8) && (!newData.exists() || root.child('rooms').child($room).child('status').val() == 'lobby')) || root.child('rooms').child($room).child('hostUid').val() == auth.uid)",
+            ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($room).child('status').val() == 'lobby'",
             ".validate": "newData.hasChildren(['name', 'ready', 'joinedAt'])",
             "name": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 18"
@@ -34,6 +35,7 @@
           }
         },
         "match": {
+          ".write": "auth != null && root.child('rooms').child($room).child('hostUid').val() == auth.uid",
           ".validate": "newData.hasChildren(['questionIds', 'currentIndex', 'startedAt'])",
           "questionIds": {
             ".validate": "newData.numChildren() == 10",
