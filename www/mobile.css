@@ -190,3 +190,21 @@ input, select, textarea { font-size: 16px; }
 .result-actions { flex-wrap: wrap; }
 @media (max-width: 520px) { .result-actions .share-result-btn { flex: 1 0 100%; width: 100%; } }
 .room-code-box .share-code { border-color: rgba(217,182,109,.24); color: var(--gold2); background: rgba(217,182,109,.08); }
+
+
+/* Saved-question controls and the two learning lists. */
+.question-bookmark-row{display:flex;justify-content:flex-start;margin:10px 0 12px}
+.question-bookmark{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 13px;border:1px solid rgba(217,182,109,.25);border-radius:999px;background:rgba(217,182,109,.07);color:#d9c18d;font:inherit;font-size:11px;font-weight:700}
+.question-bookmark span:first-child{font-size:17px;line-height:1;color:#e8ca83}
+.question-bookmark[aria-pressed=true]{background:rgba(217,182,109,.16);border-color:rgba(217,182,109,.52);color:#f1d99d}
+.question-bookmark:focus-visible,.review-tab:focus-visible{outline:2px solid #f1d99d;outline-offset:3px}
+.review-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;padding:5px;border:1px solid rgba(255,255,255,.07);border-radius:15px;background:rgba(255,255,255,.025)}
+.review-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:7px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:#b6c4b8;font:inherit;font-size:12px;font-weight:700}
+.review-tab span{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.07);color:#e4d2a6;font-size:10px}
+.review-tab.active{border-color:rgba(217,182,109,.25);background:rgba(217,182,109,.1);color:#f1d99d}
+.review-tab.active span{background:rgba(217,182,109,.17);color:#f1d99d}
+.saved-question-card{padding:17px;border:1px solid rgba(217,182,109,.17);border-radius:17px;background:linear-gradient(145deg,rgba(18,52,39,.94),rgba(9,31,23,.96))}
+.saved-question-card h3{font-size:16px;line-height:1.9;margin:13px 0}
+.saved-question-card p{color:#c0cfc1;font-size:11px;line-height:1.9;margin:12px 0}
+.saved-question-card .mistake-reference{display:block;margin:9px 0 13px;color:#99aa9c;font-size:10px}
+@media(max-width:380px){.review-tab{font-size:11px;gap:6px;padding-inline:6px}.question-bookmark{min-height:42px}}
