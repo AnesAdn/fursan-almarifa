@@ -5,8 +5,8 @@ import { Share } from '@capacitor/share';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 async function configureNativeChrome() {
-  try { await StatusBar.setStyle({ style: Style.Light }); } catch { /* OS-owned appearance. */ }
-  try { await StatusBar.setBackgroundColor({ color: '#061a14' }); } catch { /* Edge-to-edge OS behavior. */ }
+  try { await StatusBar.setStyle({ style: Style.Dark }); } catch { /* OS-owned appearance. */ }
+  try { await StatusBar.setBackgroundColor({ color: '#f4f7f4' }); } catch { /* Edge-to-edge OS behavior. */ }
   try { await SplashScreen.hide({ fadeOutDuration: 200 }); } catch { /* Auto-hide is configured natively. */ }
 }
 

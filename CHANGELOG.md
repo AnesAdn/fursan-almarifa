@@ -69,3 +69,9 @@
 - نقل حفظ التقدّم إلى مفتاح V1 مع ترحيل بيانات V2 القديمة تلقائياً على الجهاز.
 - إزالة الاعتماد على تحميل الخطوط الخارجية حتى تبقى الواجهة قابلة للعمل دون إنترنت بعد التخزين المؤقت.
 - تحسين بطاقة تحدّي السرعة وأيقونة التطبيق وتجربة الهواتف.
+
+
+## 1.1.1 — Light visual redesign
+- Replaced the dark green interface with a refined light palette and clearer visual hierarchy.
+- Redesigned the home hub, campaign map, play modes, quiz screen, answers and results for a consistent mobile experience.
+- Updated Android status bar styling and the service-worker cache for the new theme.
