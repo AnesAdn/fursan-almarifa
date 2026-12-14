@@ -1,5 +1,5 @@
 import { CATEGORIES, QUESTIONS, CATEGORY_MAP } from './questions.js';
-import { CAMPAIGN_WORLDS, QUESTIONS_PER_STAGE, campaignStageKey, getStageStars, isStageUnlocked, getCampaignStats, getNextAvailableStage } from './progression.js';
+import { CAMPAIGN_WORLDS, QUESTIONS_PER_STAGE, campaignStageKey, getStageStars, isStageUnlocked, getCampaignStats, getNextAvailableStage, getStageQuestions } from './progression.js';
 
 const STORE_KEY = 'fursan-almarifa-progress-v1';
 const LEGACY_STORE_KEY = 'fursan-almarifa-progress-v2';
@@ -14,7 +14,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const defaultState = () => ({
   name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0,
-  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: [], favorites: [], campaign: {}
+  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: [], favorites: [], campaign: {}, coins: 0
 });
 
 function loadState() {
@@ -74,7 +74,7 @@ function loadState() {
       correct: count(raw.correct), streak: count(raw.streak),
       lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
       dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
-      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites, campaign
+      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites, campaign, coins: Math.min(999999, count(raw.coins))
     };
   } catch { return defaultState(); }
 }
@@ -95,6 +95,10 @@ function cleanName(value) {
 }
 function persist() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { showToast('تعذّر حفظ التقدّم على هذا الجهاز.'); }
+}
+function updateCoinWallet() {
+  const wallet = $('#wallet-coins');
+  if (wallet) wallet.textContent = state.coins.toLocaleString('ar');
 }
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -193,6 +197,7 @@ function renderHome() {
   $('#welcome-name').textContent = state.name;
   $('#top-name').textContent = state.name;
   $('#stat-xp').textContent = state.xp.toLocaleString('ar');
+  updateCoinWallet();
   $('#stat-level').textContent = level.toLocaleString('ar');
   $('#stat-streak').textContent = visibleStreak.toLocaleString('ar');
   $('#stat-best').textContent = state.bestScore.toLocaleString('ar');
@@ -225,38 +230,41 @@ function renderCampaignMap() {
   const nextWorld = CAMPAIGN_WORLDS[next.worldIndex];
   const nextStage = nextWorld.stages[next.stageIndex];
   $("#campaign-next-label").textContent = nextWorld.title + " — " + nextStage.title;
+  $(".campaign-continue-button").innerHTML = (completed === stats.totalStages ? "أعد الختام" : "واصل اللعب") + " <span>←</span>";
 
   $("#campaign-map").innerHTML = CAMPAIGN_WORLDS.map((world, worldIndex) => {
     const records = world.stages.map((_, stageIndex) =>
-      state.campaign[campaignStageKey(worldIndex, stageIndex)] || { stars:0, bestCorrect:0, attempts:0 }
+      state.campaign[campaignStageKey(worldIndex, stageIndex)] || {stars:0,bestCorrect:0,attempts:0}
     );
-    const worldUnlocked = isStageUnlocked(state.campaign, worldIndex, 0);
+    const worldOpen = isStageUnlocked(state.campaign, worldIndex, 0);
     const worldComplete = records.every(record => record.stars >= 1);
-    const worldClass = worldComplete ? "is-complete" : worldUnlocked ? "is-current" : "is-locked";
-    const worldLabel = worldComplete ? "مكتمل" : worldUnlocked ? "مفتوح" : "مغلق";
-    const stageMarkup = world.stages.map((stage, stageIndex) => {
+    const worldClass = worldComplete ? "is-complete" : worldOpen ? "is-current" : "is-locked";
+    const worldStatus = worldComplete ? "تم فتح الميدان" : worldOpen ? "الميدان متاح" : "أكمل الميدان السابق";
+    const stageNodes = world.stages.map((stage, stageIndex) => {
       const record = records[stageIndex];
       const open = isStageUnlocked(state.campaign, worldIndex, stageIndex);
-      const done = record.stars > 0;
-      const nodeClass = !open ? "is-locked" : done ? "is-complete" : "is-current";
-      const starMarkup = [0,1,2].map(starIndex =>
-        '<i class="' + (starIndex < record.stars ? "earned" : "") + '">★</i>'
-      ).join("");
-      const label = "المرحلة " + (stageIndex+1) + "، " + stage.title + (open ? "" : "، مغلقة");
-      return '<button class="campaign-stage-node ' + nodeClass + '" type="button" data-action="campaign-stage" data-world-index="' + worldIndex + '" data-stage-index="' + stageIndex + '"' + (open ? "" : " disabled") + ' aria-label="' + label + '">' +
-        '<span class="campaign-node-top"><span>المرحلة ' + (stageIndex+1) + '</span><b>' + (open ? (done ? "✓" : "↗") : "⌑") + '</b></span>' +
-        '<strong>' + stage.title + '</strong>' +
-        '<small>' + (done ? record.bestCorrect + " / " + QUESTIONS_PER_STAGE + " صحيحة" : open ? "ابدأ التحدّي" : "أكمل السابقة") + '</small>' +
-        '<span class="campaign-node-stars" aria-label="' + record.stars + ' من 3 نجوم">' + starMarkup + '</span>' +
+      const complete = record.stars > 0;
+      const isBoss = stageIndex === 2;
+      const stateClass = !open ? "is-locked" : complete ? "is-complete" : "is-current";
+      const stars = [0,1,2].map(i => '<i class="' + (i < record.stars ? "earned" : "") + '">★</i>').join("");
+      const rightLabel = complete ? record.bestCorrect + "/6 صحيحة" : open ? (isBoss ? "اختبار النخبة • 15ث" : "6 أسئلة • 20ث") : "مقفلة";
+      const stageBadge = isBoss ? "اختبار ختامي" : stageIndex === 0 ? "مرحلة تأسيسية" : "مرحلة متقدمة";
+      const icon = !open ? "⌑" : complete ? "✓" : isBoss ? "♛" : "→";
+      const aria = "الميدان " + world.title + "، المرحلة " + (stageIndex+1) + "، " + stage.title + (open ? "" : "، مغلقة");
+      return '<button class="campaign-stage-node ' + stateClass + (isBoss ? " is-boss" : "") + '" type="button" data-action="campaign-stage" data-world-index="' + worldIndex + '" data-stage-index="' + stageIndex + '"' + (open ? "" : " disabled") + ' aria-label="' + escapeHTML(aria) + '">' +
+        '<span class="stage-node-medal">' + icon + '</span>' +
+        '<span class="stage-node-copy"><small>' + stageBadge + ' • ' + (stageIndex+1) + '</small><strong>' + escapeHTML(stage.title) + '</strong><em>' + rightLabel + '</em></span>' +
+        '<span class="stage-node-reward"><span>' + stars + '</span><small>' + record.stars + '/3</small></span>' +
       '</button>';
     }).join("");
-    const worldDoneCount = records.filter(record => record.stars > 0).length;
+    const worldDone = records.filter(record => record.stars > 0).length;
+    const starsTotal = records.reduce((sum, record) => sum + record.stars, 0);
     return '<article class="campaign-world ' + worldClass + '">' +
       '<div class="campaign-world-heading"><div class="campaign-world-emblem">' + world.icon + '</div>' +
-      '<div class="campaign-world-copy"><small>الميدان ' + String(worldIndex+1).padStart(2,"0") + '</small><h3>' + world.title + '</h3><p>' + world.subtitle + '</p></div>' +
-      '<span class="campaign-world-status">' + worldLabel + '</span></div>' +
-      '<div class="campaign-stage-grid">' + stageMarkup + '</div>' +
-      '<div class="campaign-world-foot"><span>تقدّم الميدان</span><strong>' + worldDoneCount + ' / 3 مراحل</strong></div>' +
+      '<div class="campaign-world-copy"><small>الميدان ' + String(worldIndex+1).padStart(2,"0") + '</small><h3>' + escapeHTML(world.title) + '</h3><p>' + escapeHTML(world.subtitle) + '</p></div>' +
+      '<span class="campaign-world-status">' + worldStatus + '</span></div>' +
+      '<div class="campaign-stage-path">' + stageNodes + '</div>' +
+      '<div class="campaign-world-foot"><span>' + worldDone + ' / 3 مراحل مكتملة</span><strong>' + starsTotal + ' / 9 نجوم</strong></div>' +
     '</article>';
   }).join("");
 }
@@ -276,9 +284,7 @@ function startCampaignStage(worldIndex, stageIndex) {
     showToast("أكمل المرحلة السابقة أولاً لفتح هذه البوابة.");
     return;
   }
-  const categoryQuestions = QUESTIONS.filter(question => question.category === world.category);
-  const offset = stageIndex * QUESTIONS_PER_STAGE;
-  const fixedPool = categoryQuestions.slice(offset, offset + QUESTIONS_PER_STAGE);
+  const fixedPool = getStageQuestions(QUESTIONS, world.category, stageIndex);
   if (fixedPool.length !== QUESTIONS_PER_STAGE) {
     showToast("تعذّر تحميل أسئلة هذه المرحلة. تحقق من بنك الأسئلة.");
     return;
@@ -289,14 +295,17 @@ function startCampaignStage(worldIndex, stageIndex) {
   });
   clearInterval(timerHandle);
   const stage = world.stages[stageIndex];
+  const timeLimit = stageIndex === 2 ? 15 : QUESTION_TIME;
   game = {
     category:world.category, mode:"campaign", campaignStage:{worldIndex,stageIndex}, questions,
-    index:0,score:0,correct:0,streak:0,answers:[],timeLimit:QUESTION_TIME,timeLeft:QUESTION_TIME,
+    index:0,score:0,correct:0,streak:0,answers:[],timeLimit,timeLeft:timeLimit,
     deadline:0,submitted:false,awardedDaily:false,startedAt:Date.now(),
+    powerups:{fiftyUsed:false,timeUsed:false},
     lastConfig:{category:world.category,mode:"campaign",worldIndex,stageIndex}
   };
-  $("#quiz-mode-label").textContent = "رحلة الفارس • المرحلة " + (stageIndex+1);
-  $("#quiz-category-title").textContent = world.title + " — " + stage.title;
+  $("#quiz-mode-label").textContent = "رحلة الفارس • " + world.title;
+  $("#quiz-category-title").textContent = stage.title + (stageIndex === 2 ? " • اختبار النخبة" : " • المرحلة " + (stageIndex+1));
+  $("#question-mode-tag").textContent = stageIndex === 2 ? "اختبار النخبة" : "طور المغامرة";
   setScreen("quiz");
   renderQuestion();
 }
@@ -360,8 +369,12 @@ function renderQuestion() {
   $('#question-level').textContent = `مستوى ${level}`;
   $('#question-category').textContent = category?.name || '';
   $('#question-text').textContent = question.q;
+  $('#question-mode-tag').textContent = game.mode === "campaign" ? (game.campaignStage.stageIndex === 2 ? "اختبار النخبة" : "طور المغامرة") : game.mode === "speed" ? "سباق السرعة" : game.mode === "daily" ? "مهمة اليوم" : "تحدٍ فردي";
+  $('.question-stage').classList.toggle('boss-round', game.mode === "campaign" && game.campaignStage?.stageIndex === 2);
   renderBookmarkButton(question.id);
   $('#answers-grid').innerHTML = question.a.map((answer, index) => `<button class="answer-option" data-choice="${index}"><span class="answer-letter">${LETTERS[index]}</span><span class="answer-text">${escapeHTML(answer)}</span></button>`).join('');
+  $('#campaign-powerups').hidden = game.mode !== "campaign";
+  updateCampaignPowerups();
   $('#answer-feedback').hidden = true;
   $('#answer-feedback').classList.remove('is-wrong');
   $('#next-question').hidden = true;
@@ -370,6 +383,47 @@ function renderQuestion() {
   $('#streak-hint').textContent = game.streak >= 2 ? `سلسلة رائعة: ${game.streak} إجابات متتالية` : 'ابدأ سلسلة الإجابات الصحيحة';
   clearInterval(timerHandle);
   timerHandle = setInterval(tickTimer, 200);
+}
+function updateCampaignPowerups() {
+  const panel = $('#campaign-powerups');
+  if (!panel || !game || game.mode !== "campaign") return;
+  const tools = game.powerups || (game.powerups = {fiftyUsed:false,timeUsed:false});
+  const fifty = $('#powerup-fifty');
+  const time = $('#powerup-time');
+  $('#powerup-fifty-cost').textContent = tools.fiftyUsed ? "استُخدم" : "20 ◈";
+  $('#powerup-time-cost').textContent = tools.timeUsed ? "استُخدم" : "10 ◈";
+  fifty.disabled = game.submitted || tools.fiftyUsed || state.coins < 20;
+  time.disabled = game.submitted || game.paused || tools.timeUsed || state.coins < 10 || game.timeLeft <= 0;
+  fifty.classList.toggle('is-used', tools.fiftyUsed);
+  time.classList.toggle('is-used', tools.timeUsed);
+}
+function useCampaignPowerup(kind) {
+  if (!game || game.mode !== "campaign" || game.submitted) return;
+  const tools = game.powerups || (game.powerups = {fiftyUsed:false,timeUsed:false});
+  if (kind === "fifty") {
+    if (tools.fiftyUsed) return;
+    if (state.coins < 20) { showToast("تحتاج إلى 20 عملة. اربح النجوم في المراحل لتحصل عليها."); return; }
+    const correct = game.questions[game.index].correct;
+    const wrong = $('.answer-option').filter(button => Number(button.dataset.choice) !== correct && !button.hidden);
+    if (wrong.length < 2) return;
+    shuffle(wrong).slice(0,2).forEach(button => { button.hidden = true; button.setAttribute('aria-hidden','true'); });
+    tools.fiftyUsed = true;
+    state.coins -= 20;
+    showToast("تم حذف إجابتين خاطئتين. بقيت لك محاولتان للاختيار.");
+  } else if (kind === "time") {
+    if (tools.timeUsed || game.paused || game.timeLeft <= 0) return;
+    if (state.coins < 10) { showToast("تحتاج إلى 10 عملات للحصول على وقت إضافي."); return; }
+    tools.timeUsed = true;
+    state.coins -= 10;
+    game.timeLeft += 10;
+    game.deadline = Date.now() + game.timeLeft * 1000;
+    $('#timer-value').textContent = String(game.timeLeft);
+    $('#timer-chip').classList.remove('urgent');
+    showToast("أُضيفت 10 ثوانٍ إلى وقتك.");
+  } else return;
+  persist();
+  updateCoinWallet();
+  updateCampaignPowerups();
 }
 function tickTimer() {
   if (!game || game.submitted) return;
@@ -418,6 +472,7 @@ function answerQuestion(choice, timedOut = false) {
   $('#next-question').hidden = false;
   $('#next-question').textContent = game.index === game.questions.length - 1 ? 'عرض النتيجة' : 'السؤال التالي';
   $('#timer-chip').classList.remove('urgent');
+  updateCampaignPowerups();
 }
 function nextQuestion() {
   if (!game || !game.submitted) return;
@@ -436,6 +491,7 @@ function finishQuiz() {
   const dailyBonus = game.mode === 'daily' && game.awardedDaily ? 100 : 0;
   let campaignResult = null;
   let campaignBonus = 0;
+  let campaignCoinBonus = 0;
   if (game.mode === "campaign" && game.campaignStage) {
     const worldIndex = game.campaignStage.worldIndex;
     const stageIndex = game.campaignStage.stageIndex;
@@ -443,7 +499,10 @@ function finishQuiz() {
     const previous = state.campaign[key] || {stars:0,bestCorrect:0,attempts:0};
     const earnedStars = getStageStars(game.correct, total);
     const bestStars = Math.max(previous.stars, earnedStars);
-    campaignBonus = Math.max(0, bestStars - previous.stars) * 45;
+    const starsImproved = Math.max(0, bestStars - previous.stars);
+    campaignBonus = starsImproved * 45;
+    campaignCoinBonus = starsImproved * 30;
+    state.coins = Math.min(999999, state.coins + campaignCoinBonus);
     state.campaign[key] = {
       stars:bestStars,
       bestCorrect:Math.max(previous.bestCorrect,game.correct),
@@ -452,7 +511,7 @@ function finishQuiz() {
     campaignResult = {
       worldIndex,stageIndex,world:CAMPAIGN_WORLDS[worldIndex],
       stage:CAMPAIGN_WORLDS[worldIndex].stages[stageIndex],
-      earnedStars,bestStars,passed:bestStars>=1
+      earnedStars,bestStars,passed:earnedStars>=1
     };
   }
   const xpGain = Math.max(8, Math.round(game.score * .55) + game.correct * 8) + dailyBonus + campaignBonus;
@@ -488,25 +547,31 @@ function finishQuiz() {
   state.history = state.history.slice(0, 30);
   evaluateAchievements();
   persist();
+  updateCoinWallet();
   if (campaignResult) {
     const starLine = "★".repeat(campaignResult.earnedStars) + "☆".repeat(3-campaignResult.earnedStars);
     let unlockMessage = "";
-    if (!campaignResult.passed) unlockMessage = "تحتاج إلى 4 إجابات صحيحة على الأقل من 6 لفتح المرحلة التالية. أعد المحاولة.";
-    else if (campaignResult.stageIndex < 2) unlockMessage = "رائع! فُتحت المرحلة التالية: " + campaignResult.world.stages[campaignResult.stageIndex+1].title + ".";
-    else if (campaignResult.worldIndex < CAMPAIGN_WORLDS.length-1) unlockMessage = "أكملت هذا الميدان! فُتح الآن " + CAMPAIGN_WORLDS[campaignResult.worldIndex+1].title + ".";
-    else unlockMessage = "أكملت الحملة كاملة! أصبحت فارس المعرفة. يمكنك إعادة المراحل لتحسين نجومك.";
-    if (campaignBonus > 0) unlockMessage += " مكافأة النجوم: +" + campaignBonus + " خبرة.";
+    if (!campaignResult.passed) unlockMessage = "تحتاج إلى 4 إجابات صحيحة من 6 لاجتياز البوابة. أفضل نتيجة محفوظة ولا تضيع محاولاتك السابقة.";
+    else if (campaignResult.stageIndex < 2) unlockMessage = "فتحت البوابة التالية: " + campaignResult.world.stages[campaignResult.stageIndex+1].title + ".";
+    else if (campaignResult.worldIndex < CAMPAIGN_WORLDS.length-1) unlockMessage = "أكملت الميدان! فُتحت بوابة " + CAMPAIGN_WORLDS[campaignResult.worldIndex+1].title + ".";
+    else unlockMessage = "أنهيت جميع ميادين الحملة. أصبحت فارس المعرفة!";
+    if (campaignBonus > 0) unlockMessage += " +" + campaignBonus + " خبرة و +" + campaignCoinBonus + " عملة مكافأة.";
     $("#result-kicker").textContent = campaignResult.world.title + " • المرحلة " + (campaignResult.stageIndex+1);
-    $("#result-title").textContent = !campaignResult.passed ? "البوابة ما زالت مغلقة" : campaignResult.earnedStars===3 ? "إنجاز أسطوري!" : "اجتزت المرحلة!";
+    $("#result-title").textContent = !campaignResult.passed ? "حاول من جديد يا فارس" : campaignResult.earnedStars===3 ? "ثلاث نجوم! إنجاز أسطوري" : "اجتزت البوابة!";
     $("#result-subtitle").textContent = starLine + " • " + campaignResult.earnedStars + " من 3 نجوم في هذه المحاولة";
     $("#result-medal-icon").textContent = campaignResult.earnedStars===3 ? "♛" : campaignResult.earnedStars>0 ? "★" : "↻";
     $("#result-message").textContent = unlockMessage;
+    const next = getNextAvailableStage(state.campaign);
+    const allComplete = getCampaignStats(state.campaign).completedStages === getCampaignStats(state.campaign).totalStages;
+    $("#result-continue").hidden = !campaignResult.passed;
+    $("#result-continue").textContent = (allComplete ? "أعد الاختبار الأخير" : "افتح المرحلة التالية") + " ←";
   } else {
     $("#result-kicker").textContent = game.correct===total ? "إنجاز استثنائي" : "أحسنت يا فارس";
     $("#result-title").textContent = game.correct===total ? "الفارس الكامل!" : accuracy>=70 ? "أداء مشرّف!" : accuracy>=40 ? "تقدّم جميل!" : "بداية الطريق!";
-    $("#result-subtitle").textContent = game.mode==="daily" ? "أتممت تحدّي اليوم، وعد غداً لرحلة جديدة." : "كل جولة تزيدك معرفة وخبرة.";
+    $("#result-subtitle").textContent = game.mode==="daily" ? "أتممت مهمة اليوم، وعد غداً لتحدٍ جديد." : "كل جولة تزيدك معرفة وخبرة.";
     $("#result-medal-icon").textContent = accuracy===100 ? "♛" : accuracy>=70 ? "★" : "✦";
-    $("#result-message").textContent = game.mode==="daily" && game.awardedDaily ? "حصلت على مكافأة تحدّي اليوم. نراك في التحدّي القادم!" : accuracy>=70 ? "ممتاز! واصل التعلّم ولا تتوقف عن اكتشاف الجديد." : "راجع الشروحات، فالمعرفة تزداد بالمراجعة والممارسة.";
+    $("#result-message").textContent = game.mode==="daily" && game.awardedDaily ? "حصلت على مكافأة مهمة اليوم. نراك غداً!" : accuracy>=70 ? "ممتاز! واصل التعلّم ولا تتوقف عن اكتشاف الجديد." : "راجع الشروحات، فالمعرفة تزداد بالمراجعة والممارسة.";
+    $("#result-continue").hidden = true;
   }
   $('#result-score').textContent = game.score.toLocaleString('ar');
   $('#result-correct').textContent = `${game.correct}/${total}`;
@@ -1036,6 +1101,7 @@ async function shareResult() {
     'النتيجة: ' + game.score.toLocaleString('ar') + ' نقطة',
     'الإجابات الصحيحة: ' + game.correct + ' من ' + total,
     'الدقة: ' + accuracy + '%',
+    ...(game.mode === 'campaign' ? ['المرحلة: ' + (game.campaignStage.stageIndex + 1) + ' • ' + CAMPAIGN_WORLDS[game.campaignStage.worldIndex].title] : []),
     'هل تستطيع تحقيق نتيجة أفضل؟'
   ].join('\n');
   await shareText('نتيجتي في فرسان المعرفة', text, 'تم فتح مشاركة نتيجتك.');
@@ -1073,6 +1139,8 @@ document.addEventListener('click', event => {
     case 'remove-bookmark': removeQuestionBookmark(actionButton.dataset.questionId || ''); break;
     case 'campaign-stage': startCampaignStage(Number(actionButton.dataset.worldIndex), Number(actionButton.dataset.stageIndex)); break;
     case 'continue-campaign': continueCampaign(); break;
+    case 'powerup-fifty': useCampaignPowerup('fifty'); break;
+    case 'powerup-time': useCampaignPowerup('time'); break;
     case 'resume-quiz': closeModal(); break;
     case 'rooms': setScreen('rooms'); break;
     case 'start-mixed': startQuiz('all', 'classic'); break;

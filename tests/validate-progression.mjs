@@ -1,11 +1,20 @@
 import assert from "node:assert/strict";
-import {CAMPAIGN_WORLDS,CAMPAIGN_STAGES_PER_WORLD,QUESTIONS_PER_STAGE,MIN_STAGE_CORRECT,campaignStageKey,getStageStars,isStageUnlocked,getCampaignStats,getNextAvailableStage} from "../www/progression.js";
+import {CAMPAIGN_WORLDS,CAMPAIGN_STAGES_PER_WORLD,QUESTIONS_PER_STAGE,MIN_STAGE_CORRECT,campaignStageKey,getStageStars,isStageUnlocked,getCampaignStats,getNextAvailableStage,getStageQuestions} from "../www/progression.js";
+import {QUESTIONS,CATEGORIES} from "../www/questions.js";
 assert.equal(CAMPAIGN_WORLDS.length,4);
 assert.equal(CAMPAIGN_STAGES_PER_WORLD,3);
 assert.equal(QUESTIONS_PER_STAGE,6);
 assert.equal(MIN_STAGE_CORRECT,4);
 assert.equal(new Set(CAMPAIGN_WORLDS.map(world=>world.id)).size,4);
 assert.ok(CAMPAIGN_WORLDS.every(world=>world.stages.length===3));
+for(const category of CATEGORIES){
+  const packs=[0,1,2].map(stage=>getStageQuestions(QUESTIONS,category.id,stage));
+  assert.ok(packs.every(pack=>pack.length===6),category.id+" must have six questions in each campaign stage");
+  const combined=packs.flat();
+  assert.equal(new Set(combined.map(question=>question.id)).size,18,category.id+" campaign packs must not repeat questions");
+  const levels=combined.map(question=>question.level||1);
+  assert.deepEqual(levels,[...levels].sort((a,b)=>a-b),category.id+" stages must progress from easier to harder questions");
+}
 assert.equal(getStageStars(3,6),0);
 assert.equal(getStageStars(4,6),1);
 assert.equal(getStageStars(5,6),2);
@@ -37,4 +46,4 @@ assert.equal(stats.totalStages,12);
 assert.equal(stats.totalStars,9);
 assert.equal(stats.maxStars,36);
 for(let wi=0;wi<CAMPAIGN_WORLDS.length;wi++) for(let si=0;si<CAMPAIGN_STAGES_PER_WORLD;si++) assert.ok(campaignStageKey(wi,si).includes("stage-"));
-console.log("OK: 12-stage campaign, star thresholds, sequential unlocking and saved progress.");
+console.log("OK: 12-stage campaign, level-sorted question packs, star thresholds and sequential unlocking.");
