@@ -2,6 +2,7 @@ import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { Share } from '@capacitor/share';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 async function configureNativeChrome() {
   try { await StatusBar.setStyle({ style: Style.Light }); } catch { /* OS-owned appearance. */ }
@@ -48,5 +49,10 @@ App.addListener('appStateChange', ({ isActive }) => {
 });
 
 window.FursanNativeShare = async ({ title, text }) => Share.share({ title, text, dialogTitle: title });
+window.FursanHaptics = {
+  tap: () => Haptics.impact({ style: ImpactStyle.Light }),
+  success: () => Haptics.notification({ type: NotificationType.Success }),
+  warning: () => Haptics.notification({ type: NotificationType.Warning })
+};
 
 void configureNativeChrome();
