@@ -164,5 +164,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
+  <script type="module">
+    if (window.Capacitor?.isNativePlatform?.()) {
+      import("./native-bridge.bundle.js").catch(() => {
+        const toast = document.getElementById("toast");
+        if (toast) { toast.textContent = "تعذّر تهيئة بعض وظائف Android."; toast.classList.add("show"); }
+      });
+    }
+  </script>
 </body>
 </html>
