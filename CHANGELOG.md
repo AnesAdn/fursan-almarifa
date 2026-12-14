@@ -75,3 +75,11 @@
 - Replaced the dark green interface with a refined light palette and clearer visual hierarchy.
 - Redesigned the home hub, campaign map, play modes, quiz screen, answers and results for a consistent mobile experience.
 - Updated Android status bar styling and the service-worker cache for the new theme.
+
+
+## 1.2.0 — Premium page architecture
+- Reorganized the app into dedicated Home, Play, Arena, Profile, Campaign Map and Review screens.
+- Made the Play tab open a real hub for game modes and knowledge categories instead of immediately starting a quiz.
+- Moved campaign progression out of the home dashboard into its own full page.
+- Added dashboard campaign progress and clearer profile shortcuts for review and achievements.
+- Added persistent tab selection and a unified mobile navigation treatment.

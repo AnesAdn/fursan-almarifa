@@ -151,12 +151,16 @@ function playTone(kind = 'tap') {
     oscillator.onended = () => context.close();
   } catch { /* Audio is optional. */ }
 }
+let mainNavigationTab = 'home';
 function setScreen(name) {
-  $$('.screen').forEach(screen => screen.classList.toggle('active', screen.id === `screen-${name}`));
-  $$('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.action === name || (name === 'quiz' && item.dataset.action === 'start-mixed') || (name === 'result' && item.dataset.action === 'start-mixed')));
+  $('.screen').forEach(screen => screen.classList.toggle('active', screen.id === `screen-${name}`));
+  const destinationTab = ({home:'home',play:'play',campaign:'play',rooms:'rooms',profile:'profile',review:'profile'})[name];
+  if (destinationTab) mainNavigationTab = destinationTab;
+  $('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.nav === mainNavigationTab));
   $('.bottom-nav').style.display = name === 'quiz' ? 'none' : 'grid';
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (name === 'home') renderHome();
+  if (name === 'home' || name === 'play') renderHome();
+  if (name === 'campaign') renderCampaignMap();
   if (name === 'profile') renderProfile();
   if (name === 'review') renderReview();
 }
@@ -202,6 +206,13 @@ function renderHome() {
   $('#stat-streak').textContent = visibleStreak.toLocaleString('ar');
   $('#stat-best').textContent = state.bestScore.toLocaleString('ar');
   $('#review-home-count').textContent = state.mistakes.length.toLocaleString('ar');
+  const campaignSnapshot = getCampaignStats(state.campaign);
+  $('#home-campaign-stars').textContent = campaignSnapshot.totalStars.toLocaleString('ar');
+  $('#home-campaign-completed').textContent = campaignSnapshot.completedStages.toLocaleString('ar') + ' من ' + campaignSnapshot.totalStages.toLocaleString('ar') + ' مرحلة';
+  $('#home-campaign-progress').style.width = (campaignSnapshot.completedStages / campaignSnapshot.totalStages * 100) + '%';
+  const homeNext = getNextAvailableStage(state.campaign);
+  const homeNextWorld = CAMPAIGN_WORLDS[homeNext.worldIndex];
+  $('#home-campaign-next').textContent = homeNextWorld.title + ' — ' + homeNextWorld.stages[homeNext.stageIndex].title;
   $('#level-title').textContent = rankFor(level);
   $('#level-number').textContent = String(level).padStart(2, '0');
   $('#level-fill').style.width = `${Math.round(intoLevel / 500 * 100)}%`;
@@ -1131,6 +1142,8 @@ document.addEventListener('click', event => {
   const action = actionButton.dataset.action;
   switch (action) {
     case 'home': setScreen('home'); break;
+    case 'play-hub': setScreen('play'); break;
+    case 'campaign': setScreen('campaign'); break;
     case 'profile': setScreen('profile'); break;
     case 'review': setScreen('review'); break;
     case 'master-mistake': masterMistake(actionButton.dataset.questionId || ''); break;
