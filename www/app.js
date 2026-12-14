@@ -153,11 +153,20 @@ function playTone(kind = 'tap') {
 }
 let mainNavigationTab = 'home';
 function setScreen(name) {
-  document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === `screen-${name}`));
-  const destinationTab = ({home:'home',play:'play',campaign:'play',rooms:'rooms',profile:'profile',review:'profile'})[name];
+  const target = document.getElementById(`screen-${name}`);
+  if (!target) return;
+  document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen === target));
+  const destinationTab = ({home:'home',play:'play',campaign:'play',rooms:'rooms',review:'review',profile:'profile'})[name];
   if (destinationTab) mainNavigationTab = destinationTab;
-  document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.nav === mainNavigationTab));
-  $('.bottom-nav').style.display = name === 'quiz' ? 'none' : 'grid';
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const active = item.dataset.nav === mainNavigationTab;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
+  const navigation = $('.bottom-nav');
+  if (navigation) navigation.style.display = name === 'quiz' ? 'none' : 'grid';
+  document.body.dataset.screen = name;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'home' || name === 'play') renderHome();
   if (name === 'campaign') renderCampaignMap();

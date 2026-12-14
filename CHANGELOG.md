@@ -91,3 +91,9 @@
 
 ## 1.2.2 — Release validation hardening
 - Updated the offline cache version and simplified regression checks for page navigation.
+
+
+## 1.2.3 — Navigation and page polish
+- Added a permanent Review tab and refined the five-item navigation with an accessible active-page state.
+- Improved the review notebook, match history, settings rows, room forms and page headers for a more consistent premium mobile layout.
+- Updated Android version and offline cache metadata.
