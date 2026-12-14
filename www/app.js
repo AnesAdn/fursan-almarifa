@@ -101,6 +101,16 @@ function showToast(message) {
   clearTimeout(toastHandle);
   toastHandle = setTimeout(() => toast.classList.remove('show'), 2600);
 }
+function hapticFeedback(type = 'tap') {
+  try {
+    const nativeFeedback = window.FursanHaptics && window.FursanHaptics[type];
+    if (typeof nativeFeedback === 'function') { nativeFeedback().catch(() => {}); return; }
+    if (typeof navigator.vibrate === 'function') {
+      const pattern = type === 'success' ? [18, 24, 34] : type === 'warning' ? [45, 22, 45] : 12;
+      navigator.vibrate(pattern);
+    }
+  } catch { /* Haptics are optional and must never block an answer. */ }
+}
 function playTone(kind = 'tap') {
   if (!state.sound) return;
   try {
@@ -274,9 +284,11 @@ function answerQuestion(choice, timedOut = false) {
     points = 100 + difficultyBonus + speedBonus + comboBonus;
     game.score += points;
     playTone('correct');
+    hapticFeedback('success');
   } else {
     game.streak = 0;
     playTone('wrong');
+    hapticFeedback('warning');
   }
   game.answers.push({ questionId: question.id, choice, correct: question.correct, isCorrect, points, timedOut });
   $$('.answer-option').forEach((button, index) => {
