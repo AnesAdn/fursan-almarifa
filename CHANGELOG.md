@@ -83,3 +83,7 @@
 - Moved campaign progression out of the home dashboard into its own full page.
 - Added dashboard campaign progress and clearer profile shortcuts for review and achievements.
 - Added persistent tab selection and a unified mobile navigation treatment.
+
+
+## 1.2.1 — Navigation reliability
+- Corrected the page-switching selectors and added explicit regression checks for screen and tab navigation.

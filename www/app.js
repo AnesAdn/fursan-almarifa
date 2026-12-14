@@ -153,10 +153,10 @@ function playTone(kind = 'tap') {
 }
 let mainNavigationTab = 'home';
 function setScreen(name) {
-  $('.screen').forEach(screen => screen.classList.toggle('active', screen.id === `screen-${name}`));
+  document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === `screen-${name}`));
   const destinationTab = ({home:'home',play:'play',campaign:'play',rooms:'rooms',profile:'profile',review:'profile'})[name];
   if (destinationTab) mainNavigationTab = destinationTab;
-  $('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.nav === mainNavigationTab));
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.nav === mainNavigationTab));
   $('.bottom-nav').style.display = name === 'quiz' ? 'none' : 'grid';
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'home' || name === 'play') renderHome();
