@@ -6,5 +6,19 @@
   "android": {
     "backgroundColor": "#061a14",
     "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#061a14"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#061a14",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "launchFadeOutDuration": 200
+    }
   }
 }
