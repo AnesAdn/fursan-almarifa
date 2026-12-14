@@ -1,0 +1,10 @@
+{
+  "appId": "com.fursan.almarifa",
+  "appName": "فرسان المعرفة",
+  "webDir": "www",
+  "backgroundColor": "#061a14",
+  "android": {
+    "backgroundColor": "#061a14",
+    "allowMixedContent": false
+  }
+}

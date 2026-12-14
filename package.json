@@ -1,0 +1,20 @@
+{
+  "name": "fursan-almarifa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "فرسان المعرفة V1 — لعبة أسئلة ومسابقات عربية",
+  "scripts": {
+    "test": "node tests/validate-questions.mjs && node tests/validate-project.mjs",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}

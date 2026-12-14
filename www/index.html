@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071f18">
+  <meta name="application-name" content="فرسان المعرفة V1">
+  <meta name="description" content="فرسان المعرفة — لعبة أسئلة ومسابقات عربية، تعلّم ونافس وارتقِ بمعلوماتك.">
+  <title>فرسان المعرفة V1 | تعلّم • نافس • ارتقِ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-action="home" aria-label="الرئيسية">
+        <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 40 12v18L24 45 8 30V12L24 3Z"/><path d="M24 9 34 15v12L24 39 14 27V15l10-6Z"/><path d="M24 15v18M15 20h18M18 31l12-14"/></svg></span>
+        <span class="brand-copy"><strong>فرسان المعرفة</strong><small>تعلّم • نافس • ارتقِ</small></span><span class="version-chip">V1</span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-button" id="sound-toggle" aria-label="تبديل الصوت" title="الصوت"><span id="sound-icon">♪</span></button>
+        <button class="profile-chip" data-action="profile"><span class="avatar-mini">ف</span><span id="top-name">فارس</span><span class="chevron">⌄</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-home" aria-labelledby="welcome-title">
+        <div class="welcome-grid">
+          <div class="welcome-copy">
+            <div class="eyebrow"><span class="sparkle">✧</span> ميدان المعرفة يبدأ من هنا</div>
+            <h1 id="welcome-title">أهلاً بك، <span id="welcome-name">أيها الفارس</span></h1>
+            <p>كل سؤال يقرّبك من المعرفة. استعدّ لتحدٍ جديد واكتب اسمك بين الفرسان.</p>
+            <div class="welcome-actions">
+              <button class="btn btn-gold" data-action="start-mixed"><span>ابدأ التحدّي</span><span class="btn-arrow">←</span></button>
+              <button class="btn btn-ghost" data-action="daily"><span class="play-triangle">▶</span> تحدّي اليوم</button>
+            </div>
+          </div>
+          <div class="hero-emblem" aria-label="شعار فرسان المعرفة">
+            <div class="hero-halo"></div>
+            <div class="hero-seal"><span class="seal-top">♜</span><strong>فارس</strong><span class="seal-line"></span><small>المعرفة نور</small></div>
+            <span class="orbit orbit-a">✦</span><span class="orbit orbit-b">✧</span><span class="orbit orbit-c">✦</span>
+          </div>
+        </div>
+
+        <div class="stats-row" aria-label="إحصاءات اللاعب">
+          <article class="stat-card"><span class="stat-icon stat-gold">✧</span><div><small>نقاط الخبرة</small><strong id="stat-xp">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon stat-jade">♛</span><div><small>المستوى</small><strong id="stat-level">1</strong></div></article>
+          <article class="stat-card"><span class="stat-icon stat-flame">♨</span><div><small>سلسلة الأيام</small><strong><span id="stat-streak">0</span> <small class="unit">يوم</small></strong></div></article>
+          <article class="stat-card"><span class="stat-icon stat-blue">◈</span><div><small>أفضل نتيجة</small><strong id="stat-best">0</strong></div></article>
+        </div>
+
+        <section class="level-panel">
+          <div class="level-info"><div><span class="level-kicker">مسيرتك</span><h2>الفارس <span id="level-title">المبتدئ</span></h2></div><div class="level-number"><span>المستوى</span><strong id="level-number">01</strong></div></div>
+          <div class="level-track"><span id="level-fill"></span></div>
+          <div class="level-foot"><span id="level-xp-label">0 / 500 XP</span><span id="level-next-label">500 نقطة للمستوى التالي</span></div>
+        </section>
+
+        <div class="section-heading"><div><span class="section-kicker">اختر ميدانك</span><h2>أقسام المسابقة</h2></div><button class="text-link" data-action="start-mixed">كل الأقسام <span>←</span></button></div>
+        <div class="category-grid" id="category-grid">
+          <button class="category-card category-jade" data-category="quran"><span class="category-symbol">۞</span><span class="category-meta"><strong>القرآن الكريم</strong><small>آيات وسور وتدبّر</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          <button class="category-card category-gold" data-category="seerah"><span class="category-symbol">ﷺ</span><span class="category-meta"><strong>السيرة النبوية</strong><small>مواقف ومحطات مضيئة</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          <button class="category-card category-teal" data-category="worship"><span class="category-symbol">☪</span><span class="category-meta"><strong>العبادات والفقه</strong><small>أحكام ومعارف أساسية</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          <button class="category-card category-bronze" data-category="history"><span class="category-symbol">✦</span><span class="category-meta"><strong>التاريخ الإسلامي</strong><small>حضارة وشخصيات وأحداث</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+        </div>
+
+        <div class="feature-grid">
+          <article class="daily-card">
+            <div class="daily-decoration">✧</div><div class="daily-content"><span class="pill pill-gold">تحدٍ متجدد</span><h3>سؤال اليوم يصنع فرقاً</h3><p>10 أسئلة مختارة، وجرعة جديدة من المعرفة كل يوم.</p><button class="btn btn-small btn-gold" data-action="daily">ادخل التحدّي <span>←</span></button></div>
+            <div class="daily-medal"><span>★</span><small>تحدّي<br>اليوم</small></div>
+          </article>
+          <article class="duel-card"><div class="duel-ornament">⚔</div><span class="pill pill-green">نافس أصدقاءك</span><h3>الميدان الجماعي</h3><p>أنشئ غرفة خاصة وادعُ أصدقاءك برمز قصير.</p><button class="btn btn-small btn-outline" data-action="rooms">افتح الميدان <span>←</span></button></article>
+          <article class="speed-card"><div class="speed-ornament">◷</div><span class="pill pill-gold">10 ثوانٍ للسؤال</span><h3>تحدّي السرعة</h3><p>اختبر سرعة بديهتك واجمع نقاطاً إضافية قبل انتهاء الوقت.</p><button class="btn btn-small btn-gold" data-action="speed">ابدأ السباق <span>←</span></button></article>
+        </div>
+
+        <section class="bottom-insight">
+          <div class="section-heading"><div><span class="section-kicker">إنجازاتك</span><h2>أوسمة الفرسان</h2></div><button class="text-link" data-action="profile">ملفي <span>←</span></button></div>
+          <div class="achievement-strip" id="achievement-strip"></div>
+        </section>
+      </section>
+
+      <section class="screen" id="screen-quiz" aria-label="شاشة المسابقة">
+        <div class="quiz-topline"><button class="icon-button back-button" data-action="quit-quiz" aria-label="العودة">→</button><div class="quiz-top-title"><span class="section-kicker" id="quiz-mode-label">تحدّي فردي</span><strong id="quiz-category-title">ميدان المعرفة</strong></div><div class="timer-chip" id="timer-chip"><span class="timer-dot"></span><strong id="timer-value">20</strong><small>ث</small></div></div>
+        <div class="quiz-progress-wrap"><div class="quiz-progress-meta"><span id="question-counter">السؤال 1 من 10</span><span id="quiz-score">0 نقطة</span></div><div class="quiz-progress" role="progressbar" aria-label="تقدّم المسابقة" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="quiz-progress-fill"></span></div></div>
+        <div class="question-stage">
+          <div class="question-kicker"><span class="question-diamond">✦</span><span id="question-level">مستوى سهل</span><span class="question-separator">•</span><span id="question-category">القرآن الكريم</span></div>
+          <h1 class="question-title" id="question-text">ما عدد سور القرآن الكريم؟</h1>
+          <p class="question-hint">اختر الإجابة الصحيحة من الخيارات التالية</p>
+          <div class="answers-grid" id="answers-grid"></div>
+          <div class="answer-feedback" id="answer-feedback" hidden><div class="feedback-icon" id="feedback-icon">✓</div><div class="feedback-copy"><strong id="feedback-title">إجابة صحيحة!</strong><p id="feedback-explanation"></p><small id="feedback-reference"></small></div></div>
+          <button class="btn btn-gold btn-next" id="next-question" hidden>السؤال التالي <span>←</span></button>
+        </div>
+        <div class="quiz-footer"><span>✧ المعرفة قوة، والتعلّم رحلة</span><span id="streak-hint">ابدأ سلسلة الإجابات الصحيحة</span></div>
+      </section>
+
+      <section class="screen" id="screen-result" aria-label="نتيجة المسابقة">
+        <div class="result-card">
+          <div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div>
+          <div class="result-medal"><span id="result-medal-icon">♛</span></div>
+          <span class="section-kicker" id="result-kicker">أحسنت يا فارس</span>
+          <h1 id="result-title">إنجاز رائع!</h1>
+          <p id="result-subtitle">كل جولة تزيدك معرفة وخبرة.</p>
+          <div class="result-score"><strong id="result-score">0</strong><small>نقطة</small></div>
+          <div class="result-stats"><div><strong id="result-correct">0/10</strong><small>إجابات صحيحة</small></div><div><strong id="result-accuracy">0%</strong><small>نسبة الدقة</small></div><div><strong id="result-xp">+0</strong><small>خبرة مكتسبة</small></div></div>
+          <div class="result-message" id="result-message">واصل التعلّم، فكل إجابة نافعة مكسب.</div>
+          <div class="result-actions"><button class="btn btn-gold" data-action="retry">جولة جديدة <span>↻</span></button><button class="btn btn-ghost" data-action="home">الرئيسية</button></div>
+        </div>
+        <div class="review-panel"><div class="section-heading"><div><span class="section-kicker">تثبيت المعلومة</span><h2>راجع إجاباتك</h2></div><span class="review-count" id="review-count">10 أسئلة</span></div><div id="review-list" class="review-list"></div></div>
+      </section>
+
+      <section class="screen" id="screen-rooms" aria-label="الميدان الجماعي">
+        <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">المنافسة المباشرة</span><h1>ميدان الفرسان</h1><p>اجمع الأصدقاء في غرفة واحدة وتنافسوا سؤالاً بسؤال.</p></div><span class="live-badge"><i></i> مباشر</span></div>
+        <div class="room-hero"><div class="room-emblem">⚔</div><div><span class="pill pill-gold">تحدّي الأصدقاء</span><h2>من فارس الميدان؟</h2><p>أنشئ غرفة خاصة أو انضم إلى غرفة برمز الدعوة.</p></div></div>
+        <div class="room-setup-grid" id="room-setup-grid">
+          <article class="room-action-card"><span class="room-action-icon">＋</span><h3>أنشئ غرفة</h3><p>أنت المضيف. اختر الميدان وشارك الرمز مع أصدقائك.</p><label for="room-name">اسمك في المسابقة</label><input id="room-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><label for="room-category">مجال الأسئلة</label><select id="room-category"><option value="all">كل المجالات</option><option value="quran">القرآن الكريم</option><option value="seerah">السيرة النبوية</option><option value="worship">العبادات والفقه</option><option value="history">التاريخ الإسلامي</option></select><button class="btn btn-gold btn-full" data-action="create-room">إنشاء غرفة مباشرة</button></article>
+          <article class="room-action-card join-card"><span class="room-action-icon">⇥</span><h3>انضم إلى غرفة</h3><p>أدخل رمزاً من 6 أحرف وصِل إلى منافسيك.</p><label for="join-code">رمز الغرفة</label><input id="join-code" class="code-input" maxlength="6" placeholder="مثال: A7K2Q9" autocapitalize="characters" autocomplete="off"><label for="join-name">اسمك في المسابقة</label><input id="join-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><button class="btn btn-outline btn-full" data-action="join-room">انضم الآن <span>←</span></button></article>
+        </div>
+        <div class="room-config-note"><span>ⓘ</span><p>الاتصال المباشر بين أجهزة مختلفة يحتاج إعداد Firebase مرة واحدة. <button class="inline-link" data-action="firebase-settings">إعداد الاتصال</button></p></div>
+        <div class="room-panel" id="room-panel" hidden>
+          <div class="room-panel-head"><div><span class="section-kicker" id="room-state-label">غرفة الانتظار</span><h2 id="room-panel-title">غرفة الفرسان</h2></div><button class="icon-button" data-action="leave-room" aria-label="مغادرة الغرفة">×</button></div>
+          <div class="room-code-box"><small>رمز الدعوة</small><strong id="room-code-display">------</strong><button class="copy-code" data-action="copy-room-code">نسخ</button></div>
+          <div class="room-players-title"><strong>الفرسان الحاضرون</strong><span id="room-player-count">1 / 8</span></div>
+          <div id="room-player-list" class="room-player-list"></div>
+          <div id="room-game-area" class="room-game-area" hidden></div>
+          <div class="room-panel-actions"><button class="btn btn-gold" id="room-ready-button" data-action="room-ready">أنا جاهز</button><button class="btn btn-outline" id="room-start-button" data-action="room-start" hidden>ابدأ المسابقة</button></div>
+          <p class="room-status" id="room-status">بانتظار انضمام الأصدقاء…</p>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-profile" aria-label="الملف الشخصي">
+        <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">رحلتك في المعرفة</span><h1>ملف الفارس</h1><p>تابع تقدّمك واجمع الأوسمة في كل جولة.</p></div></div>
+        <div class="profile-hero"><div class="profile-avatar" id="profile-avatar">ف</div><div class="profile-main"><span class="pill pill-gold" id="profile-rank">الفارس المبتدئ</span><h2 id="profile-name">فارس المعرفة</h2><p id="profile-level-text">المستوى 1 • 0 نقطة خبرة</p></div><button class="icon-button" data-action="edit-name" aria-label="تعديل الاسم">✎</button></div>
+        <div class="profile-stats-grid"><div><strong id="profile-games">0</strong><small>جولات مكتملة</small></div><div><strong id="profile-correct">0</strong><small>إجابات صحيحة</small></div><div><strong id="profile-best">0</strong><small>أفضل نتيجة</small></div><div><strong id="profile-streak">0</strong><small>سلسلة أيام</small></div></div>
+        <div class="section-heading"><div><span class="section-kicker">مكتبة التميّز</span><h2>أوسمتك</h2></div></div><div id="all-achievements" class="achievement-grid"></div>
+        <div class="section-heading profile-history-heading"><div><span class="section-kicker">آخر المنافسات</span><h2>سجل الجولات</h2></div><button class="text-link" data-action="clear-history">مسح السجل</button></div><div id="history-list" class="history-list"></div>
+        <div class="settings-row"><div><strong>المؤثرات الصوتية</strong><small>أصوات هادئة أثناء اللعب</small></div><button class="toggle-switch" id="profile-sound-toggle" data-action="toggle-sound" role="switch" aria-checked="true"><span></span></button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي"><button class="nav-item active" data-action="home"><span>⌂</span><small>الرئيسية</small></button><button class="nav-item" data-action="start-mixed"><span>✧</span><small>العب</small></button><button class="nav-item" data-action="rooms"><span>⚔</span><small>الميدان</small></button><button class="nav-item" data-action="profile"><span>♙</span><small>ملفي</small></button></nav>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-action="close-modal" aria-label="إغلاق">×</button>
+      <div class="modal-mark">✦</div><span class="section-kicker" id="modal-kicker">إعدادات الحساب</span><h2 id="modal-title">اسم الفارس</h2><p id="modal-description">اختر اسماً يظهر في سجلّك وميدان المسابقات.</p>
+      <div id="modal-content"><label for="modal-name">اسم اللاعب</label><input id="modal-name" maxlength="18" placeholder="مثال: فارس المعرفة"><button class="btn btn-gold btn-full" data-action="save-name">حفظ الاسم</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
