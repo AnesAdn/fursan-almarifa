@@ -11,6 +11,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="campaign.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -58,14 +59,25 @@
           <div class="level-foot"><span id="level-xp-label">0 / 500 XP</span><span id="level-next-label">500 نقطة للمستوى التالي</span></div>
         </section>
 
-        <div class="section-heading"><div><span class="section-kicker">اختر ميدانك</span><h2>أقسام المسابقة</h2></div><button class="text-link" data-action="start-mixed">كل الأقسام <span>←</span></button></div>
-        <div class="category-grid" id="category-grid">
-          <button class="category-card category-jade" data-category="quran"><span class="category-symbol">۞</span><span class="category-meta"><strong>القرآن الكريم</strong><small>آيات وسور وتدبّر</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-          <button class="category-card category-gold" data-category="seerah"><span class="category-symbol">ﷺ</span><span class="category-meta"><strong>السيرة النبوية</strong><small>مواقف ومحطات مضيئة</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-          <button class="category-card category-teal" data-category="worship"><span class="category-symbol">☪</span><span class="category-meta"><strong>العبادات والفقه</strong><small>أحكام ومعارف أساسية</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-          <button class="category-card category-bronze" data-category="history"><span class="category-symbol">✦</span><span class="category-meta"><strong>التاريخ الإسلامي</strong><small>حضارة وشخصيات وأحداث</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
-        </div>
+        <section class="campaign-panel" aria-labelledby="campaign-title">
+          <div class="campaign-intro">
+            <div class="campaign-intro-copy">
+              <span class="section-kicker">طور القصة • تقدّم مرحلة بعد مرحلة</span>
+              <h2 id="campaign-title">رحلة الفارس</h2>
+              <p>افتح الميادين بالتدريج، اجتز الاختبارات واجمع النجوم حتى تصل إلى لقب فارس المعرفة.</p>
+            </div>
+            <div class="campaign-trophy"><strong id="campaign-stars">0</strong><span>من 36 نجمة</span><small id="campaign-completed">0 / 12 مرحلة</small></div>
+          </div>
+          <div class="campaign-overall-track" role="progressbar" aria-label="تقدم الحملة" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><span id="campaign-progress-fill"></span></div>
+          <div class="campaign-next-card">
+            <div><small>مهمتك التالية</small><strong id="campaign-next-label">بوابة النور</strong></div>
+            <button class="campaign-continue-button" type="button" data-action="continue-campaign">تابع الرحلة <span>←</span></button>
+          </div>
+          <div class="campaign-map" id="campaign-map" aria-live="polite"></div>
+          <p class="campaign-rule-note">اجمع نجمة واحدة على الأقل لفتح المرحلة التالية. تحتاج إلى 4 إجابات صحيحة من أصل 6 لاجتياز المرحلة.</p>
+        </section>
 
+        <div class="section-heading modes-heading"><div><span class="section-kicker">اختر طريقة اللعب</span><h2>أنماط المسابقة</h2></div></div>
         <div class="feature-grid">
           <article class="daily-card">
             <div class="daily-decoration">✧</div><div class="daily-content"><span class="pill pill-gold">تحدٍ متجدد</span><h3>سؤال اليوم يصنع فرقاً</h3><p>10 أسئلة مختارة، وجرعة جديدة من المعرفة كل يوم.</p><button class="btn btn-small btn-gold" data-action="daily">ادخل التحدّي <span>←</span></button></div>
@@ -73,6 +85,14 @@
           </article>
           <article class="duel-card"><div class="duel-ornament">⚔</div><span class="pill pill-green">نافس أصدقاءك</span><h3>الميدان الجماعي</h3><p>أنشئ غرفة خاصة وادعُ أصدقاءك برمز قصير.</p><button class="btn btn-small btn-outline" data-action="rooms">افتح الميدان <span>←</span></button></article>
           <article class="speed-card"><div class="speed-ornament">◷</div><span class="pill pill-gold">10 ثوانٍ للسؤال</span><h3>تحدّي السرعة</h3><p>اختبر سرعة بديهتك واجمع نقاطاً إضافية قبل انتهاء الوقت.</p><button class="btn btn-small btn-gold" data-action="speed">ابدأ السباق <span>←</span></button></article>
+        </div>
+
+        <div class="section-heading free-play-heading"><div><span class="section-kicker">تدريب بلا قيود</span><h2>اللعب الحر</h2></div><button class="text-link" data-action="start-mixed">مسابقة شاملة <span>←</span></button></div>
+        <div class="category-grid" id="category-grid">
+          <button class="category-card category-jade" data-category="quran"><span class="category-symbol">۞</span><span class="category-meta"><strong>القرآن الكريم</strong><small>آيات وسور وتدبّر</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          <button class="category-card category-gold" data-category="seerah"><span class="category-symbol">ﷺ</span><span class="category-meta"><strong>السيرة النبوية</strong><small>مواقف ومحطات مضيئة</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          <button class="category-card category-teal" data-category="worship"><span class="category-symbol">☪</span><span class="category-meta"><strong>العبادات والفقه</strong><small>أحكام ومعارف أساسية</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
+          <button class="category-card category-bronze" data-category="history"><span class="category-symbol">✦</span><span class="category-meta"><strong>التاريخ الإسلامي</strong><small>حضارة وشخصيات وأحداث</small></span><span class="category-count">18 سؤالاً</span><span class="category-arrow">↙</span></button>
         </div>
 
         <section class="review-shortcut" aria-labelledby="review-shortcut-title">
