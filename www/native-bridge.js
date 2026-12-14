@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
+import { Share } from '@capacitor/share';
 
 async function configureNativeChrome() {
   try { await StatusBar.setStyle({ style: Style.Light }); } catch { /* OS-owned appearance. */ }
@@ -45,5 +46,7 @@ App.addListener('backButton', async () => {
 App.addListener('appStateChange', ({ isActive }) => {
   window.dispatchEvent(new Event(isActive ? 'rafiq:native-resume' : 'rafiq:native-pause'));
 });
+
+window.FursanNativeShare = async ({ title, text }) => Share.share({ title, text, dialogTitle: title });
 
 void configureNativeChrome();
