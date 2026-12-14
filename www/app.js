@@ -13,7 +13,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const defaultState = () => ({
   name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0,
-  lastPlayed: '', dailyClaimed: '', sound: true, history: [], achievements: [], mistakes: []
+  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: []
 });
 
 function loadState() {
@@ -58,7 +58,7 @@ function loadState() {
       correct: count(raw.correct), streak: count(raw.streak),
       lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
       dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
-      sound: raw.sound !== false, history, achievements, mistakes
+      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes
     };
   } catch { return defaultState(); }
 }
@@ -102,6 +102,7 @@ function showToast(message) {
   toastHandle = setTimeout(() => toast.classList.remove('show'), 2600);
 }
 function hapticFeedback(type = 'tap') {
+  if (!state.haptics) return;
   try {
     const nativeFeedback = window.FursanHaptics && window.FursanHaptics[type];
     if (typeof nativeFeedback === 'function') { nativeFeedback().catch(() => {}); return; }
@@ -411,6 +412,7 @@ function renderProfile() {
   $('#profile-best').textContent = state.bestScore.toLocaleString('ar');
   $('#profile-streak').textContent = ((state.lastPlayed === localDateKey() || state.lastPlayed === yesterdayKey()) ? state.streak : 0).toLocaleString('ar');
   $('#profile-sound-toggle').setAttribute('aria-checked', String(state.sound));
+  $('#profile-haptics-toggle').setAttribute('aria-checked', String(state.haptics));
   $('#all-achievements').innerHTML = ACHIEVEMENTS.map(item => `<article class="achievement-item ${unlocked(item.id) ? '' : 'locked'}"><span class="achievement-icon">${item.icon}</span><div><strong>${escapeHTML(item.title)}</strong><small>${unlocked(item.id) ? 'تم الفتح' : escapeHTML(item.detail)}</small></div></article>`).join('');
   $('#history-list').innerHTML = state.history.length ? state.history.slice(0, 10).map(item => {
     const cat = CATEGORY_MAP[item.category];
@@ -474,6 +476,12 @@ function toggleSound() {
   $('#sound-icon').textContent = state.sound ? '♪' : '♫̸';
   $('#profile-sound-toggle').setAttribute('aria-checked', String(state.sound));
   showToast(state.sound ? 'تم تشغيل المؤثرات الصوتية' : 'تم إيقاف المؤثرات الصوتية');
+}
+function toggleHaptics() {
+  state.haptics = !state.haptics;
+  persist();
+  $('#profile-haptics-toggle').setAttribute('aria-checked', String(state.haptics));
+  showToast(state.haptics ? 'تم تشغيل الاستجابة اللمسية' : 'تم إيقاف الاستجابة اللمسية');
 }
 function clearHistory() {
   state.history = [];
@@ -866,6 +874,7 @@ document.addEventListener('click', event => {
     case 'close-modal': closeModal(); break;
     case 'save-name': saveName(); break;
     case 'toggle-sound': toggleSound(); break;
+    case 'toggle-haptics': toggleHaptics(); break;
     case 'edit-name': showModal(); break;
     case 'firebase-settings': showFirebaseSettings(); break;
     case 'save-firebase': saveFirebaseSettings(); break;
