@@ -92,6 +92,7 @@
         <div class="quiz-progress-wrap"><div class="quiz-progress-meta"><span id="question-counter">السؤال 1 من 10</span><span id="quiz-score">0 نقطة</span></div><div class="quiz-progress" role="progressbar" aria-label="تقدّم المسابقة" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="quiz-progress-fill"></span></div></div>
         <div class="question-stage">
           <div class="question-kicker"><span class="question-diamond">✦</span><span id="question-level">مستوى سهل</span><span class="question-separator">•</span><span id="question-category">القرآن الكريم</span></div>
+          <div class="question-bookmark-row"><button class="question-bookmark" id="bookmark-question" type="button" data-action="toggle-bookmark" aria-pressed="false" aria-label="احفظ السؤال للعودة إليه لاحقاً"><span aria-hidden="true">☆</span><span>احفظ السؤال</span></button></div>
           <h1 class="question-title" id="question-text">ما عدد سور القرآن الكريم؟</h1>
           <p class="question-hint">اختر الإجابة الصحيحة من الخيارات التالية</p>
           <div class="answers-grid" id="answers-grid"></div>
@@ -118,7 +119,11 @@
 
       <section class="screen" id="screen-review" aria-label="دفتر مراجعة الأسئلة">
         <div class="page-heading"><button class="icon-button back-button" data-action="home" aria-label="العودة إلى الرئيسية">→</button><div><span class="section-kicker">ذاكرة أقوى مع كل مراجعة</span><h1>دفتر المراجعة</h1><p>راجع الإجابات الصحيحة وثبّت المعلومات التي فاتتك.</p></div></div>
-        <div class="review-notebook-summary"><span>أسئلة تنتظر المراجعة</span><strong id="review-notebook-count">0</strong></div>
+        <div class="review-tabs" role="group" aria-label="اختيار قائمة الأسئلة">
+          <button class="review-tab active" type="button" data-action="review-tab" data-tab="mistakes" aria-pressed="true">أخطائي <span id="review-mistakes-count">0</span></button>
+          <button class="review-tab" type="button" data-action="review-tab" data-tab="favorites" aria-pressed="false">المحفوظات <span id="review-favorites-count">0</span></button>
+        </div>
+        <div class="review-notebook-summary"><span id="review-summary-label">أسئلة تنتظر المراجعة</span><strong id="review-notebook-count">0</strong></div>
         <div id="review-deck" class="review-deck"></div>
       </section>
 
