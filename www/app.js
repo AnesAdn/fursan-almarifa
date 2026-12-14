@@ -821,6 +821,10 @@ document.addEventListener('visibilitychange', () => {
   resumeQuizTimer();
   if (game && !game.submitted && timerHandle && !game.paused) tickTimer();
 });
+window.addEventListener('rafiq:native-pause', pauseQuizTimer);
+window.addEventListener('rafiq:native-resume', () => {
+  if ($('#modal-backdrop').hidden) resumeQuizTimer();
+});
 window.addEventListener('beforeunload', () => { clearInterval(timerHandle); clearInterval(roomTicker); roomSession?.unsubscribe?.(); });
 
 // Register a small offline cache for the quiz and its question bank.
