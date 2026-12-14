@@ -97,3 +97,10 @@
 - Added a permanent Review tab and refined the five-item navigation with an accessible active-page state.
 - Improved the review notebook, match history, settings rows, room forms and page headers for a more consistent premium mobile layout.
 - Updated Android version and offline cache metadata.
+
+
+## 1.3.0 — Daily quest and live quiz polish
+- Added a featured daily mission on the home dashboard, reflecting the player's actual daily completion and 100 XP reward.
+- Added a live countdown ring and accessible time-remaining label to quiz sessions.
+- Added a live correct-answer combo indicator using the existing streak scoring system.
+- Added restrained result and daily-mission motion, respecting reduced-motion preferences.

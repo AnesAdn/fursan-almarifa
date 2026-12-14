@@ -228,8 +228,25 @@ function renderHome() {
   $('#level-xp-label').textContent = `${intoLevel} / 500 XP`;
   $('#level-next-label').textContent = `${500 - intoLevel} نقطة للمستوى التالي`;
   const dailyDone = state.dailyClaimed === localDateKey();
+  const dailyCard = $('#home-daily-card');
+  const dailyStatus = $('#home-daily-status');
+  const dailyTitle = $('#home-daily-title');
+  const dailyDescription = $('#home-daily-description');
+  const dailyReward = $('#home-daily-reward');
+  const homeDailyButton = $('#home-daily-button');
   const dailyButton = $('[data-action="daily"]');
-  if (dailyButton && dailyDone) { dailyButton.innerHTML = 'راجع تحدّي اليوم <span>↻</span>'; }
+  if (dailyCard) dailyCard.classList.toggle('is-complete', dailyDone);
+  if (dailyStatus) dailyStatus.textContent = dailyDone ? 'تم إنجاز مهمة اليوم' : 'مهمة اليوم متاحة';
+  if (dailyTitle) dailyTitle.textContent = dailyDone ? 'أحسنت، أنهيت تحدّي اليوم!' : 'بوابة اليوم مفتوحة';
+  if (dailyDescription) dailyDescription.textContent = dailyDone
+    ? 'حصلت على مكافأتك اليومية. يمكنك مواصلة التدريب، وتعود مهمة جديدة غداً.'
+    : '10 أسئلة في جولة واحدة. أكملها لتحصل على 100 نقطة خبرة إضافية.';
+  if (dailyReward) dailyReward.textContent = dailyDone ? 'تم استلام +100 XP' : '+100 XP';
+  if (homeDailyButton) {
+    $('#home-daily-button-label').textContent = dailyDone ? 'تدرّب مرة أخرى' : 'ابدأ مهمة اليوم';
+    homeDailyButton.setAttribute('aria-label', dailyDone ? 'ابدأ تدريباً إضافياً' : 'ابدأ مهمة اليوم');
+  }
+  if (dailyButton) dailyButton.innerHTML = dailyDone ? 'تدرّب مرة أخرى <span>↻</span>' : 'العب الآن <b>←</b>';
   $$('.category-card[data-category]').forEach(card => {
     const count = QUESTIONS.filter(question => question.category === card.dataset.category).length;
     const label = $('.category-count', card);
@@ -400,9 +417,28 @@ function renderQuestion() {
   $('#next-question').hidden = true;
   $('#timer-chip').classList.remove('urgent');
   $('#timer-value').textContent = String(game.timeLeft);
+  updateQuizTimerDial();
+  renderQuizStreak();
   $('#streak-hint').textContent = game.streak >= 2 ? `سلسلة رائعة: ${game.streak} إجابات متتالية` : 'ابدأ سلسلة الإجابات الصحيحة';
   clearInterval(timerHandle);
   timerHandle = setInterval(tickTimer, 200);
+}
+function updateQuizTimerDial() {
+  const chip = $('#timer-chip');
+  if (!chip || !game) return;
+  const total = Math.max(1, game.timeLimit || QUESTION_TIME, game.timeLeft);
+  const remaining = Math.max(0, Math.min(total, game.timeLeft));
+  const progress = Math.round((remaining / total) * 360);
+  chip.style.setProperty('--timer-progress', progress + 'deg');
+  chip.setAttribute('aria-label', 'الوقت المتبقي ' + remaining + ' ثانية');
+}
+function renderQuizStreak() {
+  const chip = $('#quiz-combo');
+  if (!chip || !game) return;
+  const active = game.streak >= 2;
+  chip.hidden = !active;
+  chip.classList.toggle('is-hot', active && game.streak >= 4);
+  if (active) $('#quiz-combo-count').textContent = game.streak.toLocaleString('ar');
 }
 function updateCampaignPowerups() {
   const panel = $('#campaign-powerups');
@@ -439,6 +475,7 @@ function useCampaignPowerup(kind) {
     game.deadline = Date.now() + game.timeLeft * 1000;
     $('#timer-value').textContent = String(game.timeLeft);
     $('#timer-chip').classList.remove('urgent');
+    updateQuizTimerDial();
     showToast("أُضيفت 10 ثوانٍ إلى وقتك.");
   } else return;
   persist();
@@ -449,6 +486,7 @@ function tickTimer() {
   if (!game || game.submitted) return;
   game.timeLeft = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
   $('#timer-value').textContent = String(game.timeLeft);
+  updateQuizTimerDial();
   if (game.timeLeft <= 5) $('#timer-chip').classList.add('urgent');
   if (game.timeLeft <= 0) answerQuestion(-1, true);
 }
@@ -475,6 +513,7 @@ function answerQuestion(choice, timedOut = false) {
     hapticFeedback('warning');
   }
   game.answers.push({ questionId: question.id, choice, correct: question.correct, isCorrect, points, timedOut });
+  renderQuizStreak();
   $$('.answer-option').forEach((button, index) => {
     button.disabled = true;
     if (index === question.correct) button.classList.add('correct');

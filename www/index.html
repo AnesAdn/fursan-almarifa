@@ -54,7 +54,19 @@
           <div class="home-stat"><span class="home-stat-icon">♨</span><div><small>سلسلتك</small><strong id="stat-streak">0</strong><em>يوم</em></div></div>
           <div class="home-stat"><span class="home-stat-icon">◈</span><div><small>أفضل نتيجة</small><strong id="stat-best">0</strong><em>نقطة</em></div></div>
           <div class="home-stat"><span class="home-stat-icon">♜</span><div><small>مستواك</small><strong id="stat-level">1</strong><em>رتبة</em></div></div>
-        </div>
+        
+</div>
+
+        <section class="daily-feature" id="home-daily-card" aria-labelledby="home-daily-title">
+          <div class="daily-feature-main">
+            <div class="daily-feature-kicker"><span class="daily-feature-live-dot"></span><span id="home-daily-status">مهمة اليوم متاحة</span><span class="daily-feature-separator">•</span><span>تتجدد يومياً</span></div>
+            <h2 id="home-daily-title">بوابة اليوم مفتوحة</h2>
+            <p id="home-daily-description">10 أسئلة في جولة واحدة. أكملها لتحصل على 100 نقطة خبرة إضافية.</p>
+            <div class="daily-feature-rewards"><span>10 أسئلة</span><span>20 ثانية للسؤال</span><strong id="home-daily-reward">+100 XP</strong></div>
+          </div>
+          <div class="daily-feature-art" aria-hidden="true"><span class="daily-feature-orbit"></span><span class="daily-feature-seal">☼</span><small>DAILY QUEST</small></div>
+          <button class="daily-feature-cta" id="home-daily-button" type="button" data-action="daily"><span id="home-daily-button-label">ابدأ مهمة اليوم</span><b>←</b></button>
+        </section>
 
         <section class="dashboard-journey" aria-labelledby="dashboard-journey-title">
   <div class="dashboard-journey-copy"><span class="section-kicker">واصل التقدّم</span><h2 id="dashboard-journey-title">رحلة الفارس</h2><p id="home-campaign-next">وادي النور — بوابة النور</p><div class="dashboard-progress"><span id="home-campaign-progress"></span></div><small><strong id="home-campaign-stars">0</strong> نجمة <i>•</i> <span id="home-campaign-completed">0 من 12 مرحلة</span></small></div>
@@ -119,11 +131,11 @@
         
 </section>
       <section class="screen" id="screen-quiz" aria-label="شاشة المسابقة">
-        <div class="quiz-topline"><button class="icon-button back-button" data-action="quit-quiz" aria-label="العودة">→</button><div class="quiz-top-title"><span class="section-kicker" id="quiz-mode-label">تحدّي فردي</span><strong id="quiz-category-title">ميدان المعرفة</strong></div><div class="timer-chip" id="timer-chip"><span class="timer-dot"></span><strong id="timer-value">20</strong><small>ث</small></div></div>
+        <div class="quiz-topline"><button class="icon-button back-button" data-action="quit-quiz" aria-label="العودة">→</button><div class="quiz-top-title"><span class="section-kicker" id="quiz-mode-label">تحدّي فردي</span><strong id="quiz-category-title">ميدان المعرفة</strong></div><div class="timer-chip" id="timer-chip" role="timer" aria-label="الوقت المتبقي 20 ثانية" style="--timer-progress:360deg"><span class="timer-dot"></span><strong id="timer-value">20</strong><small>ث</small></div></div>
         <div class="quiz-progress-wrap"><div class="quiz-progress-meta"><span id="question-counter">السؤال 1 من 10</span><span id="quiz-score">0 نقطة</span></div><div class="quiz-progress" role="progressbar" aria-label="تقدّم المسابقة" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="quiz-progress-fill"></span></div></div>
         <div class="question-stage">
           <div class="question-kicker"><span class="question-diamond">✦</span><span id="question-level">مستوى سهل</span><span class="question-separator">•</span><span id="question-category">القرآن الكريم</span></div>
-          <div class="question-action-row"><button class="question-bookmark" id="bookmark-question" type="button" data-action="toggle-bookmark" aria-pressed="false" aria-label="احفظ السؤال للعودة إليه لاحقاً"><span aria-hidden="true">☆</span><span>احفظ السؤال</span></button><span class="question-mode-tag" id="question-mode-tag">تحدي فردي</span></div>
+          <div class="question-action-row"><button class="question-bookmark" id="bookmark-question" type="button" data-action="toggle-bookmark" aria-pressed="false" aria-label="احفظ السؤال للعودة إليه لاحقاً"><span aria-hidden="true">☆</span><span>احفظ السؤال</span></button><div class="question-action-meta"><span class="quiz-combo" id="quiz-combo" hidden><span aria-hidden="true">ϟ</span><strong id="quiz-combo-count">2</strong><small>تتابع</small></span><span class="question-mode-tag" id="question-mode-tag">تحدي فردي</span></div></div>
           <div class="campaign-powerups" id="campaign-powerups" hidden>
             <div class="powerups-heading"><span>مساعدات الفارس</span><small>استخدم العملات التي ربحتها</small></div>
             <div class="powerup-actions">
