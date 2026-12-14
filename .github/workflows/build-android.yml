@@ -32,6 +32,9 @@ jobs:
       - name: Validate quiz bank and project structure
         run: npm test
 
+      - name: Bundle native Android integrations
+        run: npm run build:native-bridge
+
       - name: Create Android project
         run: npx cap add android
 
