@@ -40,6 +40,7 @@ assert.equal(capacitor.appId, 'com.fursan.almarifa');
 assert.match(nativeBridge, /App\.addListener\('backButton'/);
 assert.match(nativeBridge, /StatusBar\.setStyle/);
 assert.match(nativeBridge, /Share\.share/);
+assert.match(nativeBridge, /FursanNativeShare/);
 assert.equal(JSON.parse(read('package.json')).dependencies['@capacitor/share'], '9.0.2');
 assert.match(html, /data-action="share-result"/);
 assert.match(html, /data-action="share-room-invite"/);
