@@ -9,13 +9,13 @@ const versionName = String(packageInfo.version || '');
 if (!Number.isSafeInteger(versionCode) || versionCode < 1) {
   throw new Error('package.json must contain a positive androidVersionCode.');
 }
-if (!/^\\d+\\.\\d+\\.\\d+$/.test(versionName)) {
+if (!/^\d+\.\d+\.\d+$/.test(versionName)) {
   throw new Error('package.json version must use MAJOR.MINOR.PATCH.');
 }
 
 let gradle = readFileSync(gradlePath, 'utf8');
-const codePattern = /(\\bversionCode\\s+)\\d+/;
-const namePattern = /(\\bversionName\\s+)(["'])[^"']*\\2/;
+const codePattern = /(\bversionCode\s*=?\s*)\d+/;
+const namePattern = /(\bversionName\s*=?\s*)(["'])[^"']*\2/;
 if (!codePattern.test(gradle) || !namePattern.test(gradle)) {
   throw new Error('Could not locate versionCode and versionName in android/app/build.gradle.');
 }
