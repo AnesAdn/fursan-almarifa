@@ -5,16 +5,21 @@
   "type": "module",
   "description": "فرسان المعرفة V1 — لعبة أسئلة ومسابقات عربية",
   "scripts": {
-    "test": "node --check www/app.js && node tests/validate-questions.mjs && node tests/validate-project.mjs",
+    "test": "node --check www/app.js && node --check www/native-bridge.js && node tests/validate-questions.mjs && node tests/validate-project.mjs",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
-    "android:debug": "cd android && ./gradlew assembleDebug"
+    "android:debug": "cd android && ./gradlew assembleDebug",
+    "build:native-bridge": "esbuild www/native-bridge.js --bundle --format=esm --target=es2022 --outfile=www/native-bridge.bundle.js --minify"
   },
   "dependencies": {
     "@capacitor/android": "9.1.1",
-    "@capacitor/core": "9.1.1"
+    "@capacitor/core": "9.1.1",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/status-bar": "9.0.2",
+    "@capacitor/splash-screen": "9.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.1.1"
+    "@capacitor/cli": "9.1.1",
+    "esbuild": "0.28.2"
   }
 }
