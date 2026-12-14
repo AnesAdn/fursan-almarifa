@@ -373,7 +373,7 @@ function pauseQuizTimer() {
   game.paused = true;
 }
 function resumeQuizTimer() {
-  if (!game || game.submitted || !game.paused) return;
+  if (!game || game.submitted || !game.paused || !$('#modal-backdrop').hidden) return;
   game.deadline = Date.now() + Math.max(0, game.timeLeft) * 1000;
   game.paused = false;
   clearInterval(timerHandle);
@@ -652,7 +652,7 @@ async function startRoomGame() {
   try {
     await roomSession.sdk.update(roomSession.ref, {
       status: 'playing',
-      match: { questionIds: questions.map(question => question.id), currentIndex: 0, startedAt: Date.now() },
+      match: { questionIds: questions.map(question => question.id), currentIndex: 0, startedAt: roomSession.sdk.serverTimestamp() },
       answers: null
     });
   } catch (error) { showToast(firebaseErrorMessage(error)); }
@@ -705,7 +705,7 @@ async function submitRoomAnswer(choice) {
     return;
   }
   try {
-    await roomSession.sdk.set(roomSession.sdk.ref(roomSession.db, `rooms/${roomSession.code}/answers/${roomSession.uid}/${index}`), { choice, answeredAt: Date.now() });
+    await roomSession.sdk.set(roomSession.sdk.ref(roomSession.db, `rooms/${roomSession.code}/answers/${roomSession.uid}/${index}`), { choice, answeredAt: roomSession.sdk.serverTimestamp() });
   } catch (error) { showToast(firebaseErrorMessage(error)); }
 }
 async function advanceRoomQuestion(force = false) {
@@ -722,7 +722,7 @@ async function advanceRoomQuestion(force = false) {
   if (!allAnswered && !force) { roomSession.advancePending = false; showToast('انتظر إجابات جميع الفرسان أو انتهاء الوقت.'); return; }
   try {
     if (index >= ids.length - 1) await roomSession.sdk.update(roomSession.ref, { status: 'finished' });
-    else await roomSession.sdk.update(roomSession.ref, { 'match/currentIndex': index + 1, 'match/startedAt': Date.now() });
+    else await roomSession.sdk.update(roomSession.ref, { 'match/currentIndex': index + 1, 'match/startedAt': roomSession.sdk.serverTimestamp() });
   } catch (error) { if (roomSession) roomSession.advancePending = false; showToast(firebaseErrorMessage(error)); }
 }
 function renderRoomResults(room) {
