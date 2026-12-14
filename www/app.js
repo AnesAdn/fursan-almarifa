@@ -23,8 +23,32 @@ function loadState() {
       if (rawText) { try { localStorage.setItem(STORE_KEY, rawText); } catch { /* Migration is best effort. */ } }
     }
     const raw = JSON.parse(rawText || 'null');
-    if (!raw || typeof raw !== 'object') return defaultState();
-    return { ...defaultState(), ...raw, name: cleanName(raw.name || 'فارس') };
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaultState();
+    const count = value => {
+      const number = Number(value);
+      return Number.isFinite(number) && number > 0 ? Math.floor(number) : 0;
+    };
+    const history = Array.isArray(raw.history) ? raw.history
+      .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+      .slice(0, 30)
+      .map(item => ({
+        date: typeof item.date === 'string' ? item.date.slice(0, 10) : '',
+        category: typeof item.category === 'string' ? item.category.slice(0, 20) : 'all',
+        mode: typeof item.mode === 'string' ? item.mode.slice(0, 20) : 'classic',
+        score: count(item.score), correct: count(item.correct),
+        total: Math.max(1, count(item.total) || QUESTION_COUNT),
+        accuracy: Math.min(100, count(item.accuracy)), xp: count(item.xp)
+      })) : [];
+    const achievements = Array.isArray(raw.achievements)
+      ? [...new Set(raw.achievements.filter(item => typeof item === 'string').slice(0, 40))] : [];
+    return {
+      ...defaultState(), name: cleanName(raw.name || 'فارس'),
+      xp: count(raw.xp), bestScore: count(raw.bestScore), games: count(raw.games),
+      correct: count(raw.correct), streak: count(raw.streak),
+      lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
+      dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
+      sound: raw.sound !== false, history, achievements
+    };
   } catch { return defaultState(); }
 }
 let state = loadState();
@@ -35,6 +59,7 @@ let roomSession = null;
 let firebaseApp = null;
 let firebaseAuth = null;
 let firebaseDb = null;
+let firebaseSdk = null;
 let roomTicker = null;
 
 function cleanName(value) {
@@ -401,16 +426,17 @@ async function saveFirebaseSettings() {
   }
 }
 function firebaseErrorMessage(error) {
-  const code = String(error?.code || error?.message || '');
-  if (code.includes('OPERATION_NOT_ALLOWED')) return 'فعّل Anonymous في Authentication داخل Firebase.';
-  if (code.includes('PERMISSION_DENIED')) return 'راجع قواعد Realtime Database المرفقة بالمشروع.';
-  if (code.includes('INVALID_API_KEY')) return 'مفتاح Web API Key غير صحيح.';
-  if (code.includes('NETWORK') || code.includes('fetch')) return 'تعذّر الاتصال. تحقق من الإنترنت ورابط قاعدة البيانات.';
-  if (code.includes('CONFIGURATION_NOT_FOUND')) return 'راجع إعدادات Firebase وتفعيل تسجيل الدخول المجهول.';
+  const code = String(error?.code || error?.message || '').toLowerCase();
+  if (code.includes('operation-not-allowed') || code.includes('operation_not_allowed')) return 'فعّل تسجيل الدخول المجهول (Anonymous) في Firebase Authentication.';
+  if (code.includes('permission-denied') || code.includes('permission_denied')) return 'راجع قواعد Realtime Database وصلاحيات الغرف.';
+  if (code.includes('invalid-api-key') || code.includes('invalid_api_key')) return 'مفتاح Web API Key غير صحيح.';
+  if (code.includes('network') || code.includes('fetch')) return 'تعذّر الاتصال. تحقق من الإنترنت ورابط قاعدة البيانات.';
+  if (code.includes('configuration-not-found') || code.includes('configuration_not_found')) return 'راجع إعدادات Firebase وتفعيل تسجيل الدخول المجهول.';
+  if (code.includes('room_code_unavailable')) return 'تعذّر إنشاء رمز فريد للغرفة. حاول مرة أخرى.';
   return 'لم يكتمل الاتصال. راجع إعدادات Firebase وقواعد قاعدة البيانات.';
 }
 async function connectFirebase(force = false) {
-  if (!force && firebaseDb && firebaseAuth?.currentUser) return { db: firebaseDb, auth: firebaseAuth };
+  if (!force && firebaseDb && firebaseAuth?.currentUser && firebaseSdk) return { db: firebaseDb, auth: firebaseAuth, sdk: firebaseSdk };
   let config;
   try { config = JSON.parse(localStorage.getItem(FIREBASE_KEY) || 'null'); } catch { config = null; }
   if (!config?.apiKey || !config?.projectId || !config?.appId || !config?.databaseURL) throw new Error('FIREBASE_NOT_CONFIGURED');
@@ -428,7 +454,8 @@ async function connectFirebase(force = false) {
   firebaseAuth = authSdk.getAuth(firebaseApp);
   firebaseDb = dbSdk.getDatabase(firebaseApp, config.databaseURL);
   if (!firebaseAuth.currentUser) await authSdk.signInAnonymously(firebaseAuth);
-  return { db: firebaseDb, auth: firebaseAuth, sdk: { ...dbSdk, ...authSdk } };
+  firebaseSdk = { ...dbSdk, ...authSdk };
+  return { db: firebaseDb, auth: firebaseAuth, sdk: firebaseSdk };
 }
 function roomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -438,7 +465,7 @@ function showRoomPanel() {
   $('#room-setup-grid').hidden = true;
   $('.room-config-note').hidden = true;
   $('#room-panel').hidden = false;
-  setScreen('rooms');
+  if (!$('#screen-rooms').classList.contains('active')) setScreen('rooms');
 }
 function displayRoom(room) {
   if (!roomSession || !room) return;
@@ -468,53 +495,53 @@ function displayRoom(room) {
   }
 }
 async function createRoom() {
-  const name = cleanName($('#room-name').value || state.name);
-  const category = $('#room-category').value || 'all';
-  let connection;
-  try { connection = await connectFirebase(); }
-  catch (error) {
-    if (String(error.message).includes('FIREBASE_NOT_CONFIGURED')) showFirebaseSettings();
-    else showToast(firebaseErrorMessage(error));
-    return;
-  }
-  const { ref, set, onValue, onDisconnect } = connection.sdk;
-  let code = roomCode();
-  for (let i = 0; i < 5; i++) {
-    const current = await connection.sdk.get(ref(connection.db, `rooms/${code}`));
-    if (!current.exists()) break;
-    code = roomCode();
-  }
-  const uid = connection.auth.currentUser.uid;
-  const roomRef = ref(connection.db, `rooms/${code}`);
-  const roomData = {
-    hostUid: uid, status: 'lobby', category,
-    createdAt: Date.now(),
-    players: { [uid]: { name, ready: true, joinedAt: Date.now() } },
-    match: null, answers: null
-  };
+  const button = $('[data-action="create-room"]');
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
   try {
+    const name = cleanName($('#room-name').value || state.name);
+    const category = $('#room-category').value || 'all';
+    const connection = await connectFirebase();
+    const { ref, get, set, onValue, onDisconnect } = connection.sdk;
+    let code = '';
+    let available = false;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const candidate = roomCode();
+      const current = await get(ref(connection.db, `rooms/${candidate}`));
+      if (!current.exists()) { code = candidate; available = true; break; }
+    }
+    if (!available) throw new Error('ROOM_CODE_UNAVAILABLE');
+    const uid = connection.auth.currentUser.uid;
+    const roomRef = ref(connection.db, `rooms/${code}`);
+    const roomData = {
+      hostUid: uid, status: 'lobby', category, createdAt: Date.now(),
+      players: { [uid]: { name, ready: true, joinedAt: Date.now() } },
+      match: null, answers: null
+    };
     await set(roomRef, roomData);
     roomSession = { code, uid, isHost: true, ref: roomRef, db: connection.db, sdk: connection.sdk, unsubscribe: null, data: roomData, playerName: name };
     roomSession.unsubscribe = onValue(roomRef, snapshot => { if (snapshot.exists()) displayRoom(snapshot.val()); else leaveRoomUI('أُغلقت الغرفة.'); });
     try { await onDisconnect(roomRef).remove(); } catch { /* Host room cleanup is best effort. */ }
     showToast('تم إنشاء الغرفة. شارك الرمز مع أصدقائك.');
-  } catch (error) { showToast(firebaseErrorMessage(error)); }
+  } catch (error) {
+    if (String(error?.message).includes('FIREBASE_NOT_CONFIGURED')) showFirebaseSettings();
+    else showToast(firebaseErrorMessage(error));
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 async function joinRoom() {
-  const code = ($('#join-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const name = cleanName($('#join-name').value || state.name);
-  if (!/^[A-Z0-9]{6}$/.test(code)) { showToast('أدخل رمز غرفة صحيحاً من 6 أحرف.'); return; }
-  let connection;
-  try { connection = await connectFirebase(); }
-  catch (error) {
-    if (String(error.message).includes('FIREBASE_NOT_CONFIGURED')) showFirebaseSettings();
-    else showToast(firebaseErrorMessage(error));
-    return;
-  }
-  const { ref, get, set, onValue, onDisconnect } = connection.sdk;
-  const uid = connection.auth.currentUser.uid;
-  const roomRef = ref(connection.db, `rooms/${code}`);
+  const button = $('[data-action="join-room"]');
+  if (button?.disabled) return;
+  if (button) button.disabled = true;
   try {
+    const code = ($('#join-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const name = cleanName($('#join-name').value || state.name);
+    if (!/^[A-Z0-9]{6}$/.test(code)) { showToast('أدخل رمز غرفة صحيحاً من 6 أحرف.'); return; }
+    const connection = await connectFirebase();
+    const { ref, get, set, onValue, onDisconnect } = connection.sdk;
+    const uid = connection.auth.currentUser.uid;
+    const roomRef = ref(connection.db, `rooms/${code}`);
     const snapshot = await get(roomRef);
     if (!snapshot.exists()) { showToast('لم نعثر على غرفة بهذا الرمز.'); return; }
     const room = snapshot.val();
@@ -526,7 +553,12 @@ async function joinRoom() {
     roomSession.unsubscribe = onValue(roomRef, next => { if (next.exists()) displayRoom(next.val()); else leaveRoomUI('أُغلقت الغرفة.'); });
     try { await onDisconnect(ref(connection.db, `rooms/${code}/players/${uid}`)).remove(); } catch { /* Presence cleanup is best effort. */ }
     showToast('مرحباً بك في ميدان الفرسان.');
-  } catch (error) { showToast(firebaseErrorMessage(error)); }
+  } catch (error) {
+    if (String(error?.message).includes('FIREBASE_NOT_CONFIGURED')) showFirebaseSettings();
+    else showToast(firebaseErrorMessage(error));
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 async function toggleRoomReady() {
   if (!roomSession) return;
@@ -590,7 +622,7 @@ function renderRoomQuestion(room, isHost) {
   }
 }
 async function submitRoomAnswer(choice) {
-  if (!roomSession) return;
+  if (!roomSession || !Number.isInteger(choice) || choice < 0 || choice > 3) return;
   const room = roomSession.data;
   const index = Number(room.match?.currentIndex || 0);
   if (room.status !== 'playing' || room.answers?.[roomSession.uid]?.[index] !== undefined) return;
