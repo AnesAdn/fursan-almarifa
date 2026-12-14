@@ -5,7 +5,7 @@
   "type": "module",
   "description": "فرسان المعرفة V1 — لعبة أسئلة ومسابقات عربية",
   "scripts": {
-    "test": "node tests/validate-questions.mjs && node tests/validate-project.mjs",
+    "test": "node --check www/app.js && node tests/validate-questions.mjs && node tests/validate-project.mjs",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:debug": "cd android && ./gradlew assembleDebug"
