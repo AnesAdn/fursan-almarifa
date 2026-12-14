@@ -87,3 +87,7 @@
 
 ## 1.2.1 — Navigation reliability
 - Corrected the page-switching selectors and added explicit regression checks for screen and tab navigation.
+
+
+## 1.2.2 — Release validation hardening
+- Updated the offline cache version and simplified regression checks for page navigation.
