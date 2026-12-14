@@ -446,7 +446,10 @@ function showModal({ kicker='إعدادات الحساب', title='اسم الف�
   const input = $('#modal-content input');
   if (input) setTimeout(() => input.focus(), 50);
 }
-function closeModal() { $('#modal-backdrop').hidden = true; }
+function closeModal() {
+  $('#modal-backdrop').hidden = true;
+  resumeQuizTimer();
+}
 function saveName() {
   const input = $('#modal-name');
   const value = cleanName(input?.value || state.name);
@@ -791,7 +794,7 @@ document.addEventListener('click', event => {
     case 'profile': setScreen('profile'); break;
     case 'review': setScreen('review'); break;
     case 'master-mistake': masterMistake(actionButton.dataset.questionId || ''); break;
-    case 'resume-quiz': closeModal(); resumeQuizTimer(); break;
+    case 'resume-quiz': closeModal(); break;
     case 'rooms': setScreen('rooms'); break;
     case 'start-mixed': startQuiz('all', 'classic'); break;
     case 'daily': startQuiz('all', 'daily'); break;
