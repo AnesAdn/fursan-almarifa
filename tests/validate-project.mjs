@@ -45,7 +45,7 @@ assert.match(nativeBridge, /Haptics\.notification/);
 assert.match(nativeBridge, /FursanHaptics/);
 assert.match(js, /hapticFeedback\('success'\)/);
 assert.match(js, /hapticFeedback\('warning'\)/);
-assert.equal(JSON.parse(read('package.json')).dependencies['@capacitor/haptics'], '9.0.2');
+assert.equal(JSON.parse(read('package.json')).dependencies['@capacitor/haptics'], '9.0.0');
 assert.equal(JSON.parse(read('package.json')).dependencies['@capacitor/share'], '9.0.2');
 assert.match(html, /data-action="share-result"/);
 assert.match(html, /data-action="share-room-invite"/);
