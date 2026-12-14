@@ -131,3 +131,58 @@ input, select, textarea { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Persistent learning notebook */
+.review-shortcut {
+  display: grid; grid-template-columns: 52px minmax(0,1fr) auto; align-items: center;
+  gap: 14px; margin: 22px 0 30px; padding: 17px 19px;
+  border: 1px solid rgba(217,182,109,.2); border-radius: 18px;
+  background: linear-gradient(110deg,rgba(217,182,109,.09),rgba(13,42,32,.94) 55%,rgba(12,39,29,.96));
+}
+.review-shortcut-mark {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px;
+  color: var(--gold2); background: rgba(217,182,109,.13); font-size: 26px;
+}
+.review-shortcut-copy h2 { margin: 2px 0 3px; font-size: 17px; }
+.review-shortcut-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.review-shortcut-action { display: flex; align-items: center; gap: 10px; }
+.review-counter {
+  display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px;
+  border: 1px solid rgba(217,182,109,.25); border-radius: 99px; color: var(--gold2);
+  background: rgba(217,182,109,.1); font-size: 12px; font-weight: 800;
+}
+.review-notebook-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 17px 19px; margin: 0 0 15px; border: 1px solid var(--line);
+  border-radius: 16px; background: rgba(255,255,255,.035);
+  color: var(--muted); font-size: 12px;
+}
+.review-notebook-summary strong { color: var(--gold2); font-size: 23px; font-variant-numeric: tabular-nums; }
+.review-deck { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.mistake-card {
+  min-width: 0; padding: 17px; border: 1px solid rgba(255,255,255,.075);
+  border-radius: 17px; background: linear-gradient(145deg,rgba(17,50,38,.88),rgba(8,32,24,.96));
+}
+.mistake-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mistake-card-top small { color: var(--muted2); font-size: 9px; white-space: nowrap; }
+.mistake-card h3 { margin: 13px 0; color: var(--text); font-size: 15px; line-height: 1.8; }
+.mistake-answer {
+  display: grid; gap: 3px; margin: 7px 0; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid transparent;
+}
+.mistake-answer span { font-size: 9px; opacity: .75; }
+.mistake-answer strong { font-size: 12px; line-height: 1.65; }
+.mistake-answer.wrong { color: #f1b0a5; border-color: rgba(216,124,112,.19); background: rgba(216,124,112,.075); }
+.mistake-answer.right { color: #a8dfb8; border-color: rgba(99,181,132,.2); background: rgba(99,181,132,.075); }
+.mistake-card p { margin: 12px 0 7px; color: #c4d0c5; font-size: 11px; line-height: 1.9; }
+.mistake-reference { display: block; margin-bottom: 12px; color: var(--muted2); font-size: 9px; line-height: 1.7; }
+@media (max-width:760px) {
+  .review-shortcut { grid-template-columns: 42px minmax(0,1fr); gap: 10px; padding: 13px; margin: 19px 0 25px; }
+  .review-shortcut-mark { width: 40px; height: 40px; border-radius: 12px; }
+  .review-shortcut-copy h2 { font-size: 15px; }
+  .review-shortcut-copy p { font-size: 9px; }
+  .review-shortcut-action { grid-column: 1 / -1; justify-content: space-between; }
+  .review-shortcut-action .btn { flex: 1; }
+  .review-deck { grid-template-columns: 1fr; gap: 10px; }
+  .mistake-card { padding: 15px; }
+}

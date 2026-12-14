@@ -75,6 +75,12 @@
           <article class="speed-card"><div class="speed-ornament">◷</div><span class="pill pill-gold">10 ثوانٍ للسؤال</span><h3>تحدّي السرعة</h3><p>اختبر سرعة بديهتك واجمع نقاطاً إضافية قبل انتهاء الوقت.</p><button class="btn btn-small btn-gold" data-action="speed">ابدأ السباق <span>←</span></button></article>
         </div>
 
+        <section class="review-shortcut" aria-labelledby="review-shortcut-title">
+          <div class="review-shortcut-mark">✧</div>
+          <div class="review-shortcut-copy"><span class="section-kicker">تعلّم من كل جولة</span><h2 id="review-shortcut-title">دفتر المراجعة</h2><p>الأسئلة التي أخطأت فيها تبقى هنا حتى تتقنها.</p></div>
+          <div class="review-shortcut-action"><span class="review-counter" id="review-home-count">0</span><button class="btn btn-outline" data-action="review">راجع الآن <span>←</span></button></div>
+        </section>
+
         <section class="bottom-insight">
           <div class="section-heading"><div><span class="section-kicker">إنجازاتك</span><h2>أوسمة الفرسان</h2></div><button class="text-link" data-action="profile">ملفي <span>←</span></button></div>
           <div class="achievement-strip" id="achievement-strip"></div>
@@ -110,6 +116,12 @@
         <div class="review-panel"><div class="section-heading"><div><span class="section-kicker">تثبيت المعلومة</span><h2>راجع إجاباتك</h2></div><span class="review-count" id="review-count">10 أسئلة</span></div><div id="review-list" class="review-list"></div></div>
       </section>
 
+      <section class="screen" id="screen-review" aria-label="دفتر مراجعة الأسئلة">
+        <div class="page-heading"><button class="icon-button back-button" data-action="home" aria-label="العودة إلى الرئيسية">→</button><div><span class="section-kicker">ذاكرة أقوى مع كل مراجعة</span><h1>دفتر المراجعة</h1><p>راجع الإجابات الصحيحة وثبّت المعلومات التي فاتتك.</p></div></div>
+        <div class="review-notebook-summary"><span>أسئلة تنتظر المراجعة</span><strong id="review-notebook-count">0</strong></div>
+        <div id="review-deck" class="review-deck"></div>
+      </section>
+
       <section class="screen" id="screen-rooms" aria-label="الميدان الجماعي">
         <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">المنافسة المباشرة</span><h1>ميدان الفرسان</h1><p>اجمع الأصدقاء في غرفة واحدة وتنافسوا سؤالاً بسؤال.</p></div><span class="live-badge" id="room-connection-badge"><i></i><span class="badge-label">يتطلب إعداد الاتصال</span></span></div>
         <div class="room-hero"><div class="room-emblem">⚔</div><div><span class="pill pill-gold">تحدّي الأصدقاء</span><h2>من فارس الميدان؟</h2><p>أنشئ غرفة خاصة أو انضم إلى غرفة برمز الدعوة.</p></div></div>
@@ -117,7 +129,7 @@
           <article class="room-action-card"><span class="room-action-icon">＋</span><h3>أنشئ غرفة</h3><p>أنت المضيف. اختر الميدان وشارك الرمز مع أصدقائك.</p><label for="room-name">اسمك في المسابقة</label><input id="room-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><label for="room-category">مجال الأسئلة</label><select id="room-category"><option value="all">كل المجالات</option><option value="quran">القرآن الكريم</option><option value="seerah">السيرة النبوية</option><option value="worship">العبادات والفقه</option><option value="history">التاريخ الإسلامي</option></select><button class="btn btn-gold btn-full" data-action="create-room">إنشاء غرفة مباشرة</button></article>
           <article class="room-action-card join-card"><span class="room-action-icon">⇥</span><h3>انضم إلى غرفة</h3><p>أدخل رمزاً من 6 أحرف وصِل إلى منافسيك.</p><label for="join-code">رمز الغرفة</label><input id="join-code" class="code-input" maxlength="6" placeholder="مثال: A7K2Q9" autocapitalize="characters" autocomplete="off"><label for="join-name">اسمك في المسابقة</label><input id="join-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><button class="btn btn-outline btn-full" data-action="join-room">انضم الآن <span>←</span></button></article>
         </div>
-        <div class="room-config-note"><span>ⓘ</span><p>الاتصال المباشر بين أجهزة مختلفة يحتاج إعداد Firebase مرة واحدة. <button class="inline-link" data-action="firebase-settings">إعداد الاتصال</button></p></div>
+        <div class="room-config-note"><span>ⓘ</span><p>الاتصال بين الأجهزة يحتاج إعداد Firebase ونشر قواعد الحماية الموجودة في firebase-rules.json. <button class="inline-link" data-action="firebase-settings">إعداد الاتصال</button></p></div>
         <div class="room-panel" id="room-panel" hidden>
           <div class="room-panel-head"><div><span class="section-kicker" id="room-state-label">غرفة الانتظار</span><h2 id="room-panel-title">غرفة الفرسان</h2></div><button class="icon-button" data-action="leave-room" aria-label="مغادرة الغرفة">×</button></div>
           <div class="room-code-box"><small>رمز الدعوة</small><strong id="room-code-display">------</strong><button class="copy-code" data-action="copy-room-code">نسخ</button></div>

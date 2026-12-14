@@ -5,6 +5,7 @@ const LEGACY_STORE_KEY = 'fursan-almarifa-progress-v2';
 const FIREBASE_KEY = 'fursan-almarifa-firebase-v1';
 const QUESTION_COUNT = 10;
 const QUESTION_TIME = 20;
+const ROOM_QUESTION_TIME = 20;
 const SPEED_QUESTION_TIME = 10;
 const LETTERS = ['أ', 'ب', 'ج', 'د'];
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -12,7 +13,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const defaultState = () => ({
   name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0,
-  lastPlayed: '', dailyClaimed: '', sound: true, history: [], achievements: []
+  lastPlayed: '', dailyClaimed: '', sound: true, history: [], achievements: [], mistakes: []
 });
 
 function loadState() {
@@ -41,13 +42,23 @@ function loadState() {
       })) : [];
     const achievements = Array.isArray(raw.achievements)
       ? [...new Set(raw.achievements.filter(item => typeof item === 'string').slice(0, 40))] : [];
+    const knownQuestionIds = new Set(QUESTIONS.map(question => question.id));
+    const mistakes = Array.isArray(raw.mistakes) ? raw.mistakes
+      .filter(item => item && typeof item === 'object' && knownQuestionIds.has(item.questionId))
+      .slice(0, 100)
+      .map(item => ({
+        questionId: item.questionId,
+        selectedAnswer: typeof item.selectedAnswer === 'string' ? item.selectedAnswer.slice(0, 180) : 'لم أجب',
+        lastMissed: typeof item.lastMissed === 'string' ? item.lastMissed.slice(0, 10) : '',
+        misses: Math.max(1, count(item.misses))
+      })) : [];
     return {
       ...defaultState(), name: cleanName(raw.name || 'فارس'),
       xp: count(raw.xp), bestScore: count(raw.bestScore), games: count(raw.games),
       correct: count(raw.correct), streak: count(raw.streak),
       lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
       dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
-      sound: raw.sound !== false, history, achievements
+      sound: raw.sound !== false, history, achievements, mistakes
     };
   } catch { return defaultState(); }
 }
@@ -115,6 +126,7 @@ function setScreen(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'home') renderHome();
   if (name === 'profile') renderProfile();
+  if (name === 'review') renderReview();
 }
 function randomInt(max) { return Math.floor(Math.random() * max); }
 function shuffle(items, random = Math.random) {
@@ -156,6 +168,7 @@ function renderHome() {
   $('#stat-level').textContent = level.toLocaleString('ar');
   $('#stat-streak').textContent = visibleStreak.toLocaleString('ar');
   $('#stat-best').textContent = state.bestScore.toLocaleString('ar');
+  $('#review-home-count').textContent = state.mistakes.length.toLocaleString('ar');
   $('#level-title').textContent = rankFor(level);
   $('#level-number').textContent = String(level).padStart(2, '0');
   $('#level-fill').style.width = `${Math.round(intoLevel / 500 * 100)}%`;
@@ -216,6 +229,7 @@ function renderQuestion() {
   const question = game.questions[game.index];
   game.timeLeft = game.timeLimit || QUESTION_TIME;
   game.deadline = Date.now() + game.timeLeft * 1000;
+  game.paused = false;
   game.submitted = false;
   const category = CATEGORY_MAP[question.category];
   const level = ['سهل', 'متوسط', 'متقدّم'][Math.min(2, Math.max(0, question.level - 1))];
@@ -308,6 +322,20 @@ function finishQuiz() {
   state.xp += xpGain;
   state.bestScore = Math.max(state.bestScore, game.score);
   if (game.mode === 'daily' && game.awardedDaily) state.dailyClaimed = today;
+  game.questions.forEach((question, index) => {
+    const answer = game.answers[index];
+    if (!answer || answer.isCorrect) return;
+    const selectedAnswer = answer.choice >= 0 ? question.a[answer.choice] : 'انتهى الوقت دون إجابة';
+    const saved = state.mistakes.find(item => item.questionId === question.id);
+    if (saved) {
+      saved.selectedAnswer = selectedAnswer;
+      saved.lastMissed = today;
+      saved.misses += 1;
+    } else {
+      state.mistakes.unshift({ questionId: question.id, selectedAnswer, lastMissed: today, misses: 1 });
+    }
+  });
+  state.mistakes = state.mistakes.slice(0, 100);
   const record = {
     date: today, category: game.category, mode: game.mode,
     score: game.score, correct: game.correct, total,
@@ -337,10 +365,24 @@ function finishQuiz() {
   if (newLevel > previousLevel) showToast(`مبروك! وصلت إلى المستوى ${newLevel}`);
   game.lastConfig = { category: game.category, mode: game.mode };
 }
+function pauseQuizTimer() {
+  if (!game || game.submitted || game.paused) return;
+  game.timeLeft = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
+  clearInterval(timerHandle);
+  timerHandle = null;
+  game.paused = true;
+}
+function resumeQuizTimer() {
+  if (!game || game.submitted || !game.paused) return;
+  game.deadline = Date.now() + Math.max(0, game.timeLeft) * 1000;
+  game.paused = false;
+  clearInterval(timerHandle);
+  timerHandle = setInterval(tickTimer, 200);
+}
 function quitQuiz() {
   if (!game) { setScreen('home'); return; }
-  clearInterval(timerHandle);
-  showModal({ kicker:'إنهاء الجولة', title:'هل تريد مغادرة التحدّي؟', description:'لن تُحتسب هذه الجولة ضمن إنجازاتك إذا غادرت الآن.', content:`<div class="modal-actions"><button class="btn btn-gold btn-full" data-action="confirm-quit">غادر الجولة</button><button class="btn btn-ghost btn-full" data-action="close-modal">أكمل اللعب</button></div>` });
+  pauseQuizTimer();
+  showModal({ kicker:'إنهاء الجولة', title:'هل تريد مغادرة التحدّي؟', description:'لن تُحتسب هذه الجولة ضمن إنجازاتك إذا غادرت الآن.', content:`<div class="modal-actions"><button class="btn btn-gold btn-full" data-action="confirm-quit">غادر الجولة</button><button class="btn btn-ghost btn-full" data-action="resume-quiz">أكمل اللعب</button></div>` });
 }
 function retryQuiz() {
   const config = game?.lastConfig || { category:'all', mode:'classic' };
@@ -364,6 +406,37 @@ function renderProfile() {
     return `<article class="history-row"><span class="history-symbol">${cat?.icon || '✧'}</span><div class="history-copy"><strong>${escapeHTML(cat?.name || 'كل المجالات')}</strong><small>${escapeHTML(dateLabel)} • ${item.correct}/${item.total} صحيحة</small></div><span class="history-score">${item.score}</span></article>`;
   }).join('') : '<div class="empty-state">لم تبدأ أي جولة بعد. أول تحدٍّ ينتظرك!</div>';
 }
+function renderReview() {
+  const items = state.mistakes
+    .map(item => ({ ...item, question: QUESTIONS.find(question => question.id === item.questionId) }))
+    .filter(item => item.question)
+    .sort((a, b) => b.lastMissed.localeCompare(a.lastMissed));
+  $('#review-notebook-count').textContent = items.length.toLocaleString('ar');
+  $('#review-deck').innerHTML = items.length ? items.map(item => {
+    const question = item.question;
+    const category = CATEGORY_MAP[question.category]?.name || 'ميدان المعرفة';
+    return `
+      <article class="mistake-card">
+        <div class="mistake-card-top"><span class="pill pill-gold">${escapeHTML(category)}</span><small>تكررت ${item.misses.toLocaleString('ar')} مرة</small></div>
+        <h3>${escapeHTML(question.q)}</h3>
+        <div class="mistake-answer wrong"><span>إجابتك السابقة</span><strong>${escapeHTML(item.selectedAnswer)}</strong></div>
+        <div class="mistake-answer right"><span>الإجابة الصحيحة</span><strong>${escapeHTML(question.a[question.correct])}</strong></div>
+        <p>${escapeHTML(question.why)}</p>
+        <small class="mistake-reference">المرجع: ${escapeHTML(question.ref)}</small>
+        <button class="btn btn-outline btn-full" data-action="master-mistake" data-question-id="${escapeHTML(question.id)}">أتقنت هذا السؤال ✓</button>
+      </article>`;
+  }).join('') : '<div class="empty-state" role="status"><strong>دفتر المراجعة فارغ الآن</strong><p>أكمل المسابقات، وستُضاف الأسئلة التي تحتاج إلى مراجعتها هنا تلقائيًا.</p><button class="btn btn-gold" data-action="start-mixed">ابدأ مسابقة جديدة</button></div>';
+}
+function masterMistake(questionId) {
+  const before = state.mistakes.length;
+  state.mistakes = state.mistakes.filter(item => item.questionId !== questionId);
+  if (state.mistakes.length === before) return;
+  persist();
+  renderReview();
+  renderHome();
+  showToast('أحسنت! أزلنا السؤال من دفتر المراجعة.');
+}
+
 function showModal({ kicker='إعدادات الحساب', title='اسم الفارس', description='اختر اسماً يظهر في سجلّك وميدان المسابقات.', content=null } = {}) {
   $('#modal-kicker').textContent = kicker;
   $('#modal-title').textContent = title;
@@ -597,7 +670,7 @@ function renderRoomQuestion(room, isHost) {
   const myAnswer = answerMap[roomSession.uid]?.[index];
   const allAnswered = players.length > 0 && currentAnswers.length === players.length;
   const category = CATEGORY_MAP[question.category]?.name || '';
-  const remaining = Math.max(0, 20 - Math.floor((Date.now() - Number(match.startedAt || Date.now())) / 1000));
+  const remaining = Math.max(0, ROOM_QUESTION_TIME - Math.floor((Date.now() - Number(match.startedAt || Date.now())) / 1000));
   area.innerHTML = `
     <div class="room-question-top"><div class="question-kicker"><span class="question-diamond">✦</span><span>السؤال ${index + 1} من ${questionIds.length}</span><span class="question-separator">•</span><span>${escapeHTML(category)}</span></div><span class="room-shared-timer">${remaining}ث</span></div>
     <h3 class="room-game-question">${escapeHTML(question.q)}</h3>
@@ -614,7 +687,7 @@ function renderRoomQuestion(room, isHost) {
     roomTicker = setInterval(() => {
       if (!roomSession || roomSession.data?.status !== 'playing') { clearInterval(roomTicker); roomTicker = null; return; }
       const liveMatch = roomSession.data.match || {};
-      const seconds = Math.max(0, 20 - Math.floor((Date.now() - Number(liveMatch.startedAt || Date.now())) / 1000));
+      const seconds = Math.max(0, ROOM_QUESTION_TIME - Math.floor((Date.now() - Number(liveMatch.startedAt || Date.now())) / 1000));
       const timerLabel = $('.room-shared-timer');
       if (timerLabel) timerLabel.textContent = `${seconds}ث`;
       if (seconds <= 0 && roomSession.data.hostUid === roomSession.uid && !roomSession.advancePending && Date.now() - (roomSession.lastAdvanceAttempt || 0) > 5000) advanceRoomQuestion(true);
@@ -626,6 +699,11 @@ async function submitRoomAnswer(choice) {
   const room = roomSession.data;
   const index = Number(room.match?.currentIndex || 0);
   if (room.status !== 'playing' || room.answers?.[roomSession.uid]?.[index] !== undefined) return;
+  const startedAt = Number(room.match?.startedAt || 0);
+  if (!startedAt || Date.now() - startedAt >= ROOM_QUESTION_TIME * 1000) {
+    showToast('انتهى وقت الإجابة لهذا السؤال.');
+    return;
+  }
   try {
     await roomSession.sdk.set(roomSession.sdk.ref(roomSession.db, `rooms/${roomSession.code}/answers/${roomSession.uid}/${index}`), { choice, answeredAt: Date.now() });
   } catch (error) { showToast(firebaseErrorMessage(error)); }
@@ -707,6 +785,9 @@ document.addEventListener('click', event => {
   switch (action) {
     case 'home': setScreen('home'); break;
     case 'profile': setScreen('profile'); break;
+    case 'review': setScreen('review'); break;
+    case 'master-mistake': masterMistake(actionButton.dataset.questionId || ''); break;
+    case 'resume-quiz': closeModal(); resumeQuizTimer(); break;
     case 'rooms': setScreen('rooms'); break;
     case 'start-mixed': startQuiz('all', 'classic'); break;
     case 'daily': startQuiz('all', 'daily'); break;
@@ -736,8 +817,9 @@ $('#sound-toggle').addEventListener('click', toggleSound);
 $('#modal-backdrop').addEventListener('click', event => { if (event.target.id === 'modal-backdrop') closeModal(); });
 $('#join-code').addEventListener('input', event => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  if (game && !game.submitted && timerHandle) tickTimer();
+  if (document.hidden) { pauseQuizTimer(); return; }
+  resumeQuizTimer();
+  if (game && !game.submitted && timerHandle && !game.paused) tickTimer();
 });
 window.addEventListener('beforeunload', () => { clearInterval(timerHandle); clearInterval(roomTicker); roomSession?.unsubscribe?.(); });
 
