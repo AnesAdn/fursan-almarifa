@@ -186,3 +186,6 @@ input, select, textarea { font-size: 16px; }
   .review-deck { grid-template-columns: 1fr; gap: 10px; }
   .mistake-card { padding: 15px; }
 }
+
+.result-actions .share-result-btn { grid-column: 1 / -1; width: 100%; }
+.room-code-box .share-code { border-color: rgba(217,182,109,.24); color: var(--gold2); background: rgba(217,182,109,.08); }
