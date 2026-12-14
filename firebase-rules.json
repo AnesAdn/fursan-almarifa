@@ -21,7 +21,7 @@
         "players": {
           ".validate": "newData.numChildren() >= 1 && newData.numChildren() <= 8",
           "$uid": {
-            ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($room).child('status').val() == 'lobby'",
+            ".write": "auth != null && auth.uid == $uid && (!newData.exists() || root.child('rooms').child($room).child('status').val() == 'lobby')",
             ".validate": "newData.hasChildren(['name', 'ready', 'joinedAt'])",
             "name": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 18"
