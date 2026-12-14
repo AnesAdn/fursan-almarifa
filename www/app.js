@@ -658,7 +658,6 @@ async function startRoomGame() {
     await roomSession.sdk.update(roomSession.ref, {
       status: 'playing',
       match: { questionIds: questions.map(question => question.id), currentIndex: 0, startedAt: roomSession.sdk.serverTimestamp() },
-      answers: null
     });
   } catch (error) { showToast(firebaseErrorMessage(error)); }
 }
