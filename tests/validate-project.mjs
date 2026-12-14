@@ -82,6 +82,7 @@ assert.ok(rules.rules.rooms.$room.status['.write'].includes('hostUid'), 'Only th
 assert.ok(rules.rules.rooms.$room.match['.write'].includes('hostUid'), 'Only the host should change the match state');
 assert.ok(rules.rules.rooms.$room.players.$uid['.write'].includes('auth.uid == $uid'), 'Players should only write their own presence');
 assert.ok(rules.rules.rooms.$room.answers.$uid.$questionIndex['.write'].includes('auth.uid == $uid'), 'Players should only submit their own answers');
+assert.ok(rules.rules.rooms.$room.answers.$uid.$questionIndex['.write'].includes('currentIndex'), 'Players may only answer the current question');
 assert.ok(rules.rules.rooms.$room.answers.$uid.$questionIndex['.write'].includes('!data.exists()'), 'Answers should be write-once per player and question');
 assert.ok(rules.rules.rooms.$room['.validate'].includes('hasChildren'), 'Room records must have required fields');
 assert.ok(rules.rules.rooms.$room.players['.validate'].includes('<= 8'), 'Rooms must be limited to eight players');
