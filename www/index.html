@@ -10,6 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -110,7 +111,7 @@
       </section>
 
       <section class="screen" id="screen-rooms" aria-label="الميدان الجماعي">
-        <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">المنافسة المباشرة</span><h1>ميدان الفرسان</h1><p>اجمع الأصدقاء في غرفة واحدة وتنافسوا سؤالاً بسؤال.</p></div><span class="live-badge"><i></i> مباشر</span></div>
+        <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">المنافسة المباشرة</span><h1>ميدان الفرسان</h1><p>اجمع الأصدقاء في غرفة واحدة وتنافسوا سؤالاً بسؤال.</p></div><span class="live-badge" id="room-connection-badge"><i></i><span class="badge-label">يتطلب إعداد الاتصال</span></span></div>
         <div class="room-hero"><div class="room-emblem">⚔</div><div><span class="pill pill-gold">تحدّي الأصدقاء</span><h2>من فارس الميدان؟</h2><p>أنشئ غرفة خاصة أو انضم إلى غرفة برمز الدعوة.</p></div></div>
         <div class="room-setup-grid" id="room-setup-grid">
           <article class="room-action-card"><span class="room-action-icon">＋</span><h3>أنشئ غرفة</h3><p>أنت المضيف. اختر الميدان وشارك الرمز مع أصدقائك.</p><label for="room-name">اسمك في المسابقة</label><input id="room-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><label for="room-category">مجال الأسئلة</label><select id="room-category"><option value="all">كل المجالات</option><option value="quran">القرآن الكريم</option><option value="seerah">السيرة النبوية</option><option value="worship">العبادات والفقه</option><option value="history">التاريخ الإسلامي</option></select><button class="btn btn-gold btn-full" data-action="create-room">إنشاء غرفة مباشرة</button></article>
