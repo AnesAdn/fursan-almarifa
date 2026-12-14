@@ -777,6 +777,55 @@ async function copyRoomCode() {
   try { await navigator.clipboard.writeText(code); showToast('تم نسخ رمز الغرفة.'); }
   catch { showToast(`رمز الغرفة: ${code}`); }
 }
+async function shareText(title, text, successMessage) {
+  try {
+    if (typeof window.FursanNativeShare === 'function') {
+      await window.FursanNativeShare({ title, text });
+    } else if (typeof navigator.share === 'function') {
+      await navigator.share({ title, text });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast('تعذّرت المشاركة المباشرة؛ نُسخ النص لتشاركه يدوياً.');
+      return;
+    } else {
+      showToast('المشاركة غير متاحة على هذا الجهاز حالياً.');
+      return;
+    }
+    showToast(successMessage);
+  } catch (error) {
+    if (error && error.name === 'AbortError') return;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('تعذّرت المشاركة المباشرة؛ نُسخ النص لتشاركه يدوياً.');
+    } catch { showToast('لم نتمكن من فتح المشاركة أو نسخ النص.'); }
+  }
+}
+async function shareResult() {
+  if (!game) { showToast('أكمل جولة أولاً حتى تشارك نتيجتك.'); return; }
+  const total = game.questions.length;
+  const accuracy = Math.round(game.correct / total * 100);
+  const text = [
+    '🏆 نتيجتي في فرسان المعرفة',
+    'الفارس: ' + state.name,
+    'الميدان: ' + categoryName(game.category),
+    'النتيجة: ' + game.score.toLocaleString('ar') + ' نقطة',
+    'الإجابات الصحيحة: ' + game.correct + ' من ' + total,
+    'الدقة: ' + accuracy + '%',
+    'هل تستطيع تحقيق نتيجة أفضل؟'
+  ].join('\n');
+  await shareText('نتيجتي في فرسان المعرفة', text, 'تم فتح مشاركة نتيجتك.');
+}
+async function shareRoomInvite() {
+  const code = roomSession && roomSession.code;
+  if (!code) { showToast('أنشئ غرفة أولاً حتى تشارك الدعوة.'); return; }
+  const text = [
+    '⚔️ أدعوك إلى ميدان فرسان المعرفة',
+    'رمز الغرفة: ' + code,
+    'افتح اللعبة، ادخل إلى الميدان، ثم استخدم رمز الدعوة للانضمام.'
+  ].join('\n');
+  await shareText('دعوة إلى ميدان الفرسان', text, 'تم فتح مشاركة دعوة الغرفة.');
+}
+
 
 // Event delegation keeps the interface lightweight and works in Android WebView.
 document.addEventListener('click', event => {
@@ -815,6 +864,8 @@ document.addEventListener('click', event => {
     case 'room-next': advanceRoomQuestion(); break;
     case 'leave-room': leaveRoom(); break;
     case 'copy-room-code': copyRoomCode(); break;
+    case 'share-result': shareResult(); break;
+    case 'share-room-invite': shareRoomInvite(); break;
     case 'confirm-quit': game = null; closeModal(); setScreen('home'); break;
     case 'clear-history': if (confirm('هل تريد مسح سجل الجولات؟')) clearHistory(); break;
   }
