@@ -13,7 +13,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const defaultState = () => ({
   name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0,
-  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: []
+  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: [], favorites: []
 });
 
 function loadState() {
@@ -43,6 +43,8 @@ function loadState() {
     const achievements = Array.isArray(raw.achievements)
       ? [...new Set(raw.achievements.filter(item => typeof item === 'string').slice(0, 40))] : [];
     const knownQuestionIds = new Set(QUESTIONS.map(question => question.id));
+    const favorites = Array.isArray(raw.favorites)
+      ? [...new Set(raw.favorites.filter(id => typeof id === 'string' && knownQuestionIds.has(id)))].slice(0, 100) : [];
     const mistakes = Array.isArray(raw.mistakes) ? raw.mistakes
       .filter(item => item && typeof item === 'object' && knownQuestionIds.has(item.questionId))
       .slice(0, 100)
@@ -58,12 +60,13 @@ function loadState() {
       correct: count(raw.correct), streak: count(raw.streak),
       lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
       dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
-      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes
+      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites
     };
   } catch { return defaultState(); }
 }
 let state = loadState();
 let game = null;
+let reviewMode = 'mistakes';
 let timerHandle = null;
 let toastHandle = null;
 let roomSession = null;
@@ -252,6 +255,7 @@ function renderQuestion() {
   $('#question-level').textContent = `مستوى ${level}`;
   $('#question-category').textContent = category?.name || '';
   $('#question-text').textContent = question.q;
+  renderBookmarkButton(question.id);
   $('#answers-grid').innerHTML = question.a.map((answer, index) => `<button class="answer-option" data-choice="${index}"><span class="answer-letter">${LETTERS[index]}</span><span class="answer-text">${escapeHTML(answer)}</span></button>`).join('');
   $('#answer-feedback').hidden = true;
   $('#answer-feedback').classList.remove('is-wrong');
@@ -421,12 +425,40 @@ function renderProfile() {
   }).join('') : '<div class="empty-state">لم تبدأ أي جولة بعد. أول تحدٍّ ينتظرك!</div>';
 }
 function renderReview() {
-  const items = state.mistakes
+  const mistakes = state.mistakes
     .map(item => ({ ...item, question: QUESTIONS.find(question => question.id === item.questionId) }))
     .filter(item => item.question)
     .sort((a, b) => b.lastMissed.localeCompare(a.lastMissed));
+  const favorites = state.favorites
+    .map(questionId => QUESTIONS.find(question => question.id === questionId))
+    .filter(Boolean);
+  const showingFavorites = reviewMode === 'favorites';
+  $('#review-mistakes-count').textContent = mistakes.length.toLocaleString('ar');
+  $('#review-favorites-count').textContent = favorites.length.toLocaleString('ar');
+  $('[data-tab="mistakes"]').classList.toggle('active', !showingFavorites);
+  $('[data-tab="mistakes"]').setAttribute('aria-pressed', String(!showingFavorites));
+  $('[data-tab="favorites"]').classList.toggle('active', showingFavorites);
+  $('[data-tab="favorites"]').setAttribute('aria-pressed', String(showingFavorites));
+  $('#review-summary-label').textContent = showingFavorites ? 'أسئلة محفوظة للعودة إليها' : 'أسئلة تنتظر المراجعة';
+  const items = showingFavorites ? favorites : mistakes;
   $('#review-notebook-count').textContent = items.length.toLocaleString('ar');
-  $('#review-deck').innerHTML = items.length ? items.map(item => {
+  if (showingFavorites) {
+    $('#review-deck').innerHTML = favorites.length ? favorites.map(question => {
+      const category = CATEGORY_MAP[question.category]?.name || 'ميدان المعرفة';
+      const level = ['سهل', 'متوسط', 'متقدّم'][Math.min(2, Math.max(0, question.level - 1))];
+      return `
+        <article class="saved-question-card">
+          <div class="mistake-card-top"><span class="pill pill-gold">${escapeHTML(category)}</span><small>مستوى ${level}</small></div>
+          <h3>${escapeHTML(question.q)}</h3>
+          <div class="mistake-answer right"><span>الإجابة الصحيحة</span><strong>${escapeHTML(question.a[question.correct])}</strong></div>
+          <p>${escapeHTML(question.why)}</p>
+          <small class="mistake-reference">المرجع: ${escapeHTML(question.ref)}</small>
+          <button class="btn btn-outline btn-full" data-action="remove-bookmark" data-question-id="${escapeHTML(question.id)}">إزالة من المحفوظات</button>
+        </article>`;
+    }).join('') : '<div class="empty-state" role="status"><strong>لا توجد أسئلة محفوظة بعد</strong><p>أثناء أي مسابقة اضغط «احفظ السؤال» للعودة إليه في أي وقت.</p></div>';
+    return;
+  }
+  $('#review-deck').innerHTML = mistakes.length ? mistakes.map(item => {
     const question = item.question;
     const category = CATEGORY_MAP[question.category]?.name || 'ميدان المعرفة';
     return `
@@ -440,6 +472,34 @@ function renderReview() {
         <button class="btn btn-outline btn-full" data-action="master-mistake" data-question-id="${escapeHTML(question.id)}">أتقنت هذا السؤال ✓</button>
       </article>`;
   }).join('') : '<div class="empty-state" role="status"><strong>دفتر المراجعة فارغ الآن</strong><p>أكمل المسابقات، وستُضاف الأسئلة التي تحتاج إلى مراجعتها هنا تلقائيًا.</p><button class="btn btn-gold" data-action="start-mixed">ابدأ مسابقة جديدة</button></div>';
+}
+function renderBookmarkButton(questionId) {
+  const button = $('#bookmark-question');
+  if (!button) return;
+  const saved = state.favorites.includes(questionId);
+  button.dataset.questionId = questionId;
+  button.setAttribute('aria-pressed', String(saved));
+  button.innerHTML = `<span aria-hidden="true">${saved ? '★' : '☆'}</span><span>${saved ? 'محفوظ في قائمتك' : 'احفظ السؤال'}</span>`;
+  button.title = saved ? 'إزالة السؤال من المحفوظات' : 'حفظ السؤال للعودة إليه';
+}
+function toggleQuestionBookmark(questionId) {
+  const question = QUESTIONS.find(item => item.id === questionId);
+  if (!question) return;
+  const saved = state.favorites.includes(questionId);
+  state.favorites = saved
+    ? state.favorites.filter(id => id !== questionId)
+    : [questionId, ...state.favorites].slice(0, 100);
+  persist();
+  renderBookmarkButton(game?.questions[game.index]?.id || questionId);
+  showToast(saved ? 'أزلنا السؤال من محفوظاتك.' : 'حُفظ السؤال. ستجده في دفتر المراجعة.');
+  if ($('#screen-review').classList.contains('active')) renderReview();
+}
+function removeQuestionBookmark(questionId) {
+  if (!state.favorites.includes(questionId)) return;
+  state.favorites = state.favorites.filter(id => id !== questionId);
+  persist();
+  renderReview();
+  showToast('تمت إزالة السؤال من المحفوظات.');
 }
 function masterMistake(questionId) {
   const before = state.mistakes.length;
@@ -863,6 +923,9 @@ document.addEventListener('click', event => {
     case 'profile': setScreen('profile'); break;
     case 'review': setScreen('review'); break;
     case 'master-mistake': masterMistake(actionButton.dataset.questionId || ''); break;
+    case 'review-tab': reviewMode = actionButton.dataset.tab === 'favorites' ? 'favorites' : 'mistakes'; renderReview(); break;
+    case 'toggle-bookmark': toggleQuestionBookmark(actionButton.dataset.questionId || ''); break;
+    case 'remove-bookmark': removeQuestionBookmark(actionButton.dataset.questionId || ''); break;
     case 'resume-quiz': closeModal(); break;
     case 'rooms': setScreen('rooms'); break;
     case 'start-mixed': startQuiz('all', 'classic'); break;
