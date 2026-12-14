@@ -54,7 +54,7 @@
           "$uid": {
             ".validate": "newData.numChildren() <= 10",
             "$questionIndex": {
-              ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($room).child('players').child($uid).exists() && root.child('rooms').child($room).child('status').val() == 'playing' && !data.exists() && $questionIndex.matches(/^(0|[1-9])$/)",
+              ".write": "auth != null && auth.uid == $uid && root.child('rooms').child($room).child('players').child($uid).exists() && root.child('rooms').child($room).child('status').val() == 'playing' && !data.exists() && $questionIndex.matches(/^(0|[1-9])$/) && root.child('rooms').child($room).child('match').child('currentIndex').val() == $questionIndex * 1",
               ".validate": "newData.hasChildren(['choice', 'answeredAt']) && newData.child('choice').isNumber() && newData.child('choice').val() % 1 == 0 && newData.child('choice').val() >= 0 && newData.child('choice').val() <= 3 && newData.child('answeredAt').isNumber() && newData.child('answeredAt').val() >= root.child('rooms').child($room).child('match').child('startedAt').val() && newData.child('answeredAt').val() <= root.child('rooms').child($room).child('match').child('startedAt').val() + 25000 && newData.child('answeredAt').val() <= now + 60000"
             }
           }
