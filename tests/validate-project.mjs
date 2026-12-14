@@ -18,7 +18,7 @@ assert.match(html, /href="mobile\.css"/);
 assert.match(mobile, /safe-area-inset-bottom/);
 assert.match(mobile, /max-width: 380px/);
 assert.match(serviceWorker, /mobile\.css/);
-assert.match(serviceWorker, /v1\.0\.2/);
+assert.match(serviceWorker, /v1\.0\.3/);
 assert.match(html, /id="screen-home"/);
 assert.match(html, /id="screen-quiz"/);
 assert.match(html, /id="screen-rooms"/);
