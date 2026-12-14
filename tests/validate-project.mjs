@@ -114,7 +114,7 @@ assert.ok(html.includes('data-tab="favorites"'));
 assert.ok(html.includes('id="review-favorites-count"'));
 assert.ok(html.includes('profile-haptics-toggle'));
 assert.ok(html.includes('data-action="continue-campaign"'));
-assert.ok(html.includes('data-action="campaign-stage"'));
+assert.ok(js.includes('data-action="campaign-stage"'));
 assert.ok(js.includes('function renderCampaignMap()'));
 assert.ok(js.includes('function startCampaignStage(worldIndex, stageIndex)'));
 assert.ok(js.includes('getStageStars(game.correct, total)'));
