@@ -532,6 +532,11 @@ async function connectFirebase(force = false) {
 }
 function roomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  if (window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(6);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => chars[byte & 31]).join('');
+  }
   return Array.from({ length: 6 }, () => chars[randomInt(chars.length)]).join('');
 }
 function showRoomPanel() {
@@ -587,8 +592,8 @@ async function createRoom() {
     const uid = connection.auth.currentUser.uid;
     const roomRef = ref(connection.db, `rooms/${code}`);
     const roomData = {
-      hostUid: uid, status: 'lobby', category, createdAt: Date.now(),
-      players: { [uid]: { name, ready: true, joinedAt: Date.now() } },
+      hostUid: uid, status: 'lobby', category, createdAt: connection.sdk.serverTimestamp(),
+      players: { [uid]: { name, ready: true, joinedAt: connection.sdk.serverTimestamp() } },
       match: null, answers: null
     };
     await set(roomRef, roomData);
@@ -621,7 +626,7 @@ async function joinRoom() {
     if (room.status !== 'lobby') { showToast('هذه الغرفة بدأت المسابقة أو انتهت.'); return; }
     const players = Object.keys(room.players || {});
     if (!room.players?.[uid] && players.length >= 8) { showToast('الغرفة مكتملة (8 فرسان).'); return; }
-    await set(ref(connection.db, `rooms/${code}/players/${uid}`), { name, ready: true, joinedAt: Date.now() });
+    await set(ref(connection.db, `rooms/${code}/players/${uid}`), { name, ready: true, joinedAt: connection.sdk.serverTimestamp() });
     roomSession = { code, uid, isHost: room.hostUid === uid, ref: roomRef, db: connection.db, sdk: connection.sdk, unsubscribe: null, data: room, playerName: name };
     roomSession.unsubscribe = onValue(roomRef, next => { if (next.exists()) displayRoom(next.val()); else leaveRoomUI('أُغلقت الغرفة.'); });
     try { await onDisconnect(ref(connection.db, `rooms/${code}/players/${uid}`)).remove(); } catch { /* Presence cleanup is best effort. */ }
