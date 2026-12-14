@@ -1,6 +1,6 @@
 {
   "name": "fursan-almarifa",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "type": "module",
   "description": "فرسان المعرفة V1 — لعبة أسئلة ومسابقات عربية",
@@ -29,5 +29,5 @@
   "allowScripts": {
     "esbuild@0.28.2": true
   },
-  "androidVersionCode": 4
+  "androidVersionCode": 5
 }
