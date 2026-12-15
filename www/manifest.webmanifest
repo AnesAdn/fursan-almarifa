@@ -1,14 +1,14 @@
 {
   "name": "فرسان المعرفة",
   "short_name": "فرسان المعرفة",
-  "description": "فرسان المعرفة V1 — لعبة مسابقات عربية بهوية خضراء وذهبية.",
+  "description": "فرسان المعرفة V1 — لعبة مسابقات عربية عصرية، تحديات فردية ومعارك فرق.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#061a14",
-  "theme_color": "#071f18",
+  "background_color": "#f2f6f2",
+  "theme_color": "#f2f6f2",
   "icons": [
     {
       "src": "icon.svg",
