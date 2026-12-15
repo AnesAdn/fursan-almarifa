@@ -332,3 +332,97 @@ body.arena-v16 .modal-card{border-radius:23px;box-shadow:0 24px 70px rgba(8,36,2
 }
 @media(hover:none){body.arena-v16 .home-arena-tile:hover,body.arena-v16 .home-stat:hover,body.arena-v16 .mode-card:hover,body.arena-v16 .category-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){body.arena-v16 .crest-ring,body.arena-v16 .timer-chip.urgent{animation:none}}
+
+
+/* Fursan Al-Marifa 1.7.0 — Game identity, tactile feedback and clearer play hierarchy */
+:root{
+ --arena-v17-ink:#173c2a;--arena-v17-green:#16764b;--arena-v17-gold:#c39a53;
+ --arena-v17-glow:rgba(35,137,86,.18);--arena-v17-card:0 14px 34px rgba(21,67,40,.075)
+}
+body.arena-v17{background:radial-gradient(ellipse at 50% -15%,rgba(214,232,216,.75),transparent 43%),linear-gradient(180deg,#f6faf6 0%,#edf3ee 100%)}
+body.arena-v17 .app-shell{max-width:1240px}
+body.arena-v17 .topbar{box-shadow:0 5px 20px rgba(25,66,41,.035)}
+body.arena-v17 .brand-mark{position:relative;overflow:hidden}
+body.arena-v17 .brand-mark:after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 49%,transparent 60%);transform:translateX(-80%);animation:brandSweep 7s ease-in-out infinite}
+@keyframes brandSweep{0%,65%,100%{transform:translateX(-80%)}82%{transform:translateX(80%)}}
+body.arena-v17 .home-hero{border-color:rgba(210,177,112,.48);box-shadow:0 22px 52px rgba(10,54,32,.2),inset 0 1px rgba(255,255,255,.12)}
+body.arena-v17 .home-hero:before{opacity:.23;background-size:29px 29px;mask-image:linear-gradient(120deg,transparent 18%,#000 100%)}
+body.arena-v17 .home-identity h1{max-width:14em;text-wrap:balance}
+body.arena-v17 .home-primary-action{min-height:48px;padding-inline:19px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:linear-gradient(135deg,#e5c782,#c29a55 70%,#a67b3d);color:#183d2a;box-shadow:0 9px 22px rgba(4,22,13,.2),inset 0 1px rgba(255,255,255,.45);font-weight:1000}
+body.arena-v17 .home-secondary-action{min-height:48px;border:1px solid rgba(239,219,171,.33);background:rgba(255,255,255,.075);color:#fff3d5;backdrop-filter:blur(8px)}
+body.arena-v17 .home-primary-action:active,body.arena-v17 .home-secondary-action:active{transform:translateY(1px) scale(.975)}
+body.arena-v17 .home-crest{filter:drop-shadow(0 16px 25px rgba(0,0,0,.24))}
+body.arena-v17 .crest-ring{animation:crestTurn 32s linear infinite}
+@keyframes crestTurn{to{transform:rotate(360deg)}}
+body.arena-v17 .home-stat{position:relative;overflow:hidden}
+body.arena-v17 .home-stat:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#d6bd83,transparent);opacity:.65}
+body.arena-v17 .daily-feature{position:relative;isolation:isolate;overflow:hidden;border-color:#e5d3ac;box-shadow:0 13px 29px rgba(115,86,39,.075)}
+body.arena-v17 .daily-feature:before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#d9bd7e,#1e8054)}
+body.arena-v17 .daily-feature-art{filter:drop-shadow(0 7px 15px rgba(166,128,58,.16))}
+body.arena-v17 .daily-feature-seal{box-shadow:0 0 0 8px rgba(195,154,83,.07),0 0 0 18px rgba(195,154,83,.045)}
+body.arena-v17 .home-arena-launch{position:relative;margin:23px 0 19px}
+body.arena-v17 .home-arena-launch-head{margin-bottom:14px}
+body.arena-v17 .home-arena-launch-head h2{font-size:clamp(20px,2.5vw,25px);font-weight:1000;letter-spacing:-.4px}
+body.arena-v17 .home-arena-tiles{gap:12px}
+body.arena-v17 .home-arena-tile{position:relative;isolation:isolate;overflow:hidden;min-height:94px;padding:15px 16px;border:1px solid #dce8de;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f7fbf7 72%,#f0f6f1 100%);box-shadow:0 9px 23px rgba(27,71,44,.055);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+body.arena-v17 .home-arena-tile:before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:4px;background:var(--tile-accent,#218454);opacity:.85}
+body.arena-v17 .home-arena-tile:after{content:"";position:absolute;z-index:-1;inset:auto -22px -40px auto;width:110px;height:110px;border:1px solid color-mix(in srgb,var(--tile-accent,#218454) 18%,transparent);border-radius:50%;box-shadow:0 0 0 12px color-mix(in srgb,var(--tile-accent,#218454) 4%,transparent)}
+body.arena-v17 .home-arena-tile.tile-classic{--tile-accent:#23875a}
+body.arena-v17 .home-arena-tile.tile-speed{--tile-accent:#5887b6}
+body.arena-v17 .home-arena-tile.tile-team{--tile-accent:#b47a45}
+body.arena-v17 .home-arena-tile.tile-campaign{--tile-accent:#a17b42}
+body.arena-v17 .home-arena-tile:hover{transform:translateY(-4px);border-color:#b9d4c0;box-shadow:0 16px 30px rgba(27,71,44,.11)}
+body.arena-v17 .home-arena-icon{width:43px;height:43px;border:1px solid color-mix(in srgb,var(--tile-accent,#23875a) 16%,white);border-radius:14px;background:color-mix(in srgb,var(--tile-accent,#23875a) 9%,white);color:var(--tile-accent,#23875a);box-shadow:inset 0 1px white}
+body.arena-v17 .home-arena-copy strong{color:#1c4932;font-size:12px;font-weight:1000}
+body.arena-v17 .home-arena-copy small{color:#7e8d82;font-size:9px}
+body.arena-v17 .home-arena-arrow{display:grid;place-items:center;width:27px;height:27px;border:1px solid #e1eae2;border-radius:9px;background:#fff;color:#397c54}
+body.arena-v17 .home-arena-live{border:1px solid #cfe5d4;background:#f0f8f1;color:#2b8052}
+body.arena-v17 .home-arena-live i{box-shadow:0 0 0 4px rgba(47,147,86,.1)}
+body.arena-v17 .dashboard-journey{position:relative;overflow:hidden}
+body.arena-v17 .dashboard-journey:after{content:"♛";position:absolute;inset:auto 18px -30px auto;color:rgba(39,126,77,.055);font-size:116px;line-height:1;pointer-events:none}
+body.arena-v17 .dashboard-journey-actions{position:relative;z-index:1}
+body.arena-v17 .mode-card{position:relative;overflow:hidden}
+body.arena-v17 .mode-card:after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--mode-accent,#258455),transparent);opacity:.8}
+body.arena-v17 .mode-daily{--mode-accent:#c39a53}
+body.arena-v17 .mode-speed{--mode-accent:#648db5}
+body.arena-v17 .mode-live{--mode-accent:#b9794b}
+body.arena-v17 .category-card{position:relative;overflow:hidden}
+body.arena-v17 .category-card:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,transparent,#7aa98a,transparent);opacity:.55}
+body.arena-v17 .quiz-topline{border-bottom:1px solid #e1eae2}
+body.arena-v17 .question-stage{box-shadow:0 18px 42px rgba(25,66,41,.085)}
+body.arena-v17 .answer-option{position:relative;overflow:hidden}
+body.arena-v17 .answer-option:active:not(:disabled){transform:scale(.985)}
+body.arena-v17 .answer-option.correct{box-shadow:0 0 0 3px rgba(75,165,100,.1),0 8px 20px rgba(40,120,70,.07)}
+body.arena-v17 .answer-option.wrong{box-shadow:0 0 0 3px rgba(193,90,78,.08)}
+body.arena-v17 .bottom-nav{border:1px solid rgba(210,226,213,.88);background:rgba(255,255,255,.94);box-shadow:0 16px 42px rgba(24,67,42,.18),inset 0 1px white}
+body.arena-v17 .nav-item.active{box-shadow:inset 0 0 0 1px rgba(42,133,81,.06)}
+body.arena-v17 .nav-item.active .nav-icon{filter:drop-shadow(0 2px 4px rgba(32,125,73,.17))}
+body.arena-v17 .screen.active{animation:arenaPageIn .25s cubic-bezier(.2,.7,.25,1) both}
+@keyframes arenaPageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ body.arena-v17 .home-arena-tiles{gap:8px}
+ body.arena-v17 .home-arena-tile{min-height:76px;padding:10px 9px;border-radius:15px}
+ body.arena-v17 .home-arena-icon{flex-basis:34px;width:34px;height:34px;border-radius:11px;font-size:17px}
+ body.arena-v17 .home-arena-copy strong{font-size:9px}
+ body.arena-v17 .home-arena-copy small{font-size:7px}
+ body.arena-v17 .home-arena-arrow{width:23px;height:23px}
+ body.arena-v17 .home-hero{box-shadow:0 13px 30px rgba(10,54,32,.16)}
+ body.arena-v17 .home-primary-action,body.arena-v17 .home-secondary-action{min-height:41px}
+ body.arena-v17 .home-arena-launch-head h2{font-size:17px}
+ body.arena-v17 .daily-feature{box-shadow:0 8px 19px rgba(115,86,39,.065)}
+}
+@media(max-width:380px){
+ body.arena-v17 .home-arena-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.arena-v17 .home-arena-tile{min-height:72px;gap:5px;padding:8px 6px}
+ body.arena-v17 .home-arena-copy strong{font-size:8px}
+ body.arena-v17 .home-arena-copy small{font-size:6.5px}
+ body.arena-v17 .home-arena-icon{flex-basis:29px;width:29px;height:29px;font-size:15px}
+}
+@media(hover:none){
+ body.arena-v17 .home-arena-tile:hover,body.arena-v17 .mode-card:hover,body.arena-v17 .category-card:hover{transform:none}
+ body.arena-v17 .home-arena-tile:active{transform:scale(.985);border-color:#b7d4bf}
+}
+@media(prefers-reduced-motion:reduce){
+ body.arena-v17 .brand-mark:after,body.arena-v17 .crest-ring{animation:none}
+ body.arena-v17 .screen.active{animation:none}
+}
