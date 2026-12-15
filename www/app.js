@@ -56,7 +56,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const defaultState = () => ({
-  name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0,
+  name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0, quizLength: 10,
   lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: [], favorites: [], campaign: {}, coins: 0
 });
 
@@ -117,7 +117,7 @@ function loadState() {
       correct: count(raw.correct), streak: count(raw.streak),
       lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
       dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
-      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites, campaign, coins: Math.min(999999, count(raw.coins))
+      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites, campaign, coins: Math.min(999999, count(raw.coins)), quizLength: [5, 10, 15].includes(Number(raw.quizLength)) ? Number(raw.quizLength) : 10
     };
   } catch { return defaultState(); }
 }
@@ -237,16 +237,40 @@ function seededRandom(seedText) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function getQuestions(category = 'all', mode = 'classic') {
+function getQuestions(category = 'all', mode = 'classic', requestedLength = QUESTION_COUNT) {
   const pool = category === 'all' ? QUESTIONS : QUESTIONS.filter(question => question.category === category);
+  const count = mode === 'daily' ? QUESTION_COUNT : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : QUESTION_COUNT);
   const random = mode === 'daily' ? seededRandom(localDateKey()) : Math.random;
-  return shuffle(pool, random).slice(0, QUESTION_COUNT).map(question => {
+  return shuffle(pool, random).slice(0, count).map(question => {
     const options = question.a.map((text, index) => ({ text, correct: index === question.correct }));
     const randomized = shuffle(options, random);
     return { ...question, a: randomized.map(option => option.text), correct: randomized.findIndex(option => option.correct) };
   });
 }
 function categoryName(id) { return id === 'all' ? 'كل المجالات' : (CATEGORY_MAP[id]?.name || 'ميدان المعرفة'); }
+function renderQuizLengthPicker() {
+  const selected = [5, 10, 15].includes(Number(state.quizLength)) ? Number(state.quizLength) : 10;
+  $$('.quiz-length-choice').forEach(button => {
+    const active = Number(button.dataset.length) === selected;
+    button.setAttribute('aria-pressed', String(active));
+    button.classList.toggle('is-selected', active);
+  });
+  const label = $('#quiz-length-current');
+  if (label) label.textContent = selected.toLocaleString('ar') + ' أسئلة';
+  const classicLabel = $('.tile-classic .home-arena-copy small');
+  const speedLabel = $('.tile-speed .home-arena-copy small');
+  if (classicLabel) classicLabel.textContent = selected.toLocaleString('ar') + ' أسئلة • 20 ثانية';
+  if (speedLabel) speedLabel.textContent = selected.toLocaleString('ar') + ' أسئلة • 10 ثوانٍ لكل سؤال';
+}
+function setQuizLength(value) {
+  const length = Number(value);
+  if (![5, 10, 15].includes(length)) return;
+  if (state.quizLength === length) return;
+  state.quizLength = length;
+  persist();
+  renderQuizLengthPicker();
+  showToast('تم حفظ الجولة المفضّلة: ' + length.toLocaleString('ar') + ' أسئلة.');
+}
 function renderHome() {
   const level = levelFor(state.xp);
   const intoLevel = state.xp % 500;
@@ -255,6 +279,7 @@ function renderHome() {
   $('#top-name').textContent = state.name;
   $('#stat-xp').textContent = state.xp.toLocaleString('ar');
   updateCoinWallet();
+  renderQuizLengthPicker();
   $('#stat-level').textContent = level.toLocaleString('ar');
   $('#stat-streak').textContent = visibleStreak.toLocaleString('ar');
   $('#stat-best').textContent = state.bestScore.toLocaleString('ar');
@@ -393,7 +418,7 @@ function startCampaignStage(worldIndex, stageIndex) {
 
 const ACHIEVEMENTS = [
   { id:'first', icon:'✦', title:'خطوة أولى', detail:'أكمل أول جولة', test:() => state.games >= 1 },
-  { id:'perfect', icon:'♛', title:'الفارس الكامل', detail:'أحرز 10 من 10', test:() => (state.history || []).some(item => item.correct === item.total && item.total >= 10) },
+  { id:'perfect', icon:'♛', title:'الفارس الكامل', detail:'أكمل جولة دون أخطاء', test:() => (state.history || []).some(item => item.correct === item.total && item.total >= 5) },
   { id:'five', icon:'⚔', title:'لا يعرف الملل', detail:'أكمل 5 جولات', test:() => state.games >= 5 },
   { id:'streak3', icon:'♨', title:'مواظب', detail:'حافظ على 3 أيام متتالية', test:() => state.streak >= 3 },
   { id:'streak7', icon:'☼', title:'شعلة المعرفة', detail:'حافظ على 7 أيام متتالية', test:() => state.streak >= 7 },
@@ -418,18 +443,23 @@ function renderAchievementStrip() {
   const showcase = ACHIEVEMENTS.slice(0, 4);
   container.innerHTML = showcase.map(item => `<article class="achievement-mini ${unlocked(item.id) ? '' : 'locked'}"><span class="badge-icon">${item.icon}</span><div><strong>${escapeHTML(item.title)}</strong><small>${unlocked(item.id) ? 'تم فتح الوسام' : escapeHTML(item.detail)}</small></div></article>`).join('');
 }
-function startQuiz(category = 'all', mode = 'classic') {
+function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   clearInterval(timerHandle);
   const dailyAlready = mode === 'daily' && state.dailyClaimed === localDateKey();
-  const questions = getQuestions(category, mode);
-  if (questions.length < QUESTION_COUNT) { showToast('عدد الأسئلة في هذا المجال غير كافٍ حالياً.'); return; }
+  const selectedCount = mode === 'daily' ? QUESTION_COUNT : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : ([5, 10, 15].includes(Number(state.quizLength)) ? Number(state.quizLength) : QUESTION_COUNT));
+  const questions = getQuestions(category, mode, selectedCount);
+  if (questions.length < selectedCount) { showToast('عدد الأسئلة في هذا المجال لا يكفي لهذا الطول من الجولة.'); return; }
   game = {
     category, mode: dailyAlready ? 'classic' : mode, questions, index: 0, score: 0, correct: 0, streak: 0,
     answers: [], timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
-    startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode }
+    startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode, count: selectedCount }
   };
   document.body.dataset.playMode = game.mode;
-  $('#quiz-mode-label').textContent = mode === 'daily' ? (dailyAlready ? 'مراجعة تحدّي اليوم' : 'تحدّي اليوم') : mode === 'speed' ? 'تحدّي السرعة • 10 ثوانٍ' : 'تحدّي فردي';
+  $('#quiz-mode-label').textContent = mode === 'daily'
+    ? (dailyAlready ? 'مراجعة تحدّي اليوم' : 'تحدّي اليوم')
+    : mode === 'speed'
+      ? `سباق السرعة • ${selectedCount.toLocaleString('ar')} سؤالاً • 10 ثوانٍ`
+      : `تحدّي فردي • ${selectedCount.toLocaleString('ar')} سؤالاً`;
   $('#quiz-category-title').textContent = categoryName(category);
   setScreen('quiz');
   renderQuestion();
@@ -730,7 +760,7 @@ function retryQuiz() {
     startCampaignStage(config.worldIndex, config.stageIndex);
     return;
   }
-  startQuiz(config.category, config.mode);
+  startQuiz(config.category, config.mode, config.count);
 }
 function renderProfile() {
   const level = levelFor(state.xp);
@@ -1362,6 +1392,7 @@ document.addEventListener('click', event => {
     case 'resume-quiz': closeModal(); break;
     case 'rooms': setScreen('rooms'); break;
     case 'start-mixed': startQuiz('all', 'classic'); break;
+    case 'quiz-length': setQuizLength(actionButton.dataset.length); break;
     case 'daily': startQuiz('all', 'daily'); break;
     case 'speed': startQuiz('all', 'speed'); break;
     case 'next-question': nextQuestion(); break;

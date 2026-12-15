@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="app-pages.css">
   <link rel="stylesheet" href="modern-ui.css">
 </head>
-<body class="arena-v17">
+<body class="arena-v18">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <header class="topbar">
@@ -126,6 +126,19 @@
         </section>
 
         
+  <section class="quiz-length-panel" aria-labelledby="quiz-length-title">
+    <div class="quiz-length-heading">
+      <div><span class="section-kicker">تحكّم في الجولة</span><h2 id="quiz-length-title">كم سؤالاً تريد؟</h2><p>اختر طول التحدّي الذي يناسب وقتك.</p></div>
+      <span class="quiz-length-current" id="quiz-length-current">10 أسئلة</span>
+    </div>
+    <div class="quiz-length-options" id="quiz-length-options" role="group" aria-label="عدد أسئلة الجولة">
+      <button class="quiz-length-choice" type="button" data-action="quiz-length" data-length="5" aria-pressed="false"><strong>٥</strong><small>سريعة</small></button>
+      <button class="quiz-length-choice" type="button" data-action="quiz-length" data-length="10" aria-pressed="true"><strong>١٠</strong><small>متوازنة</small></button>
+      <button class="quiz-length-choice" type="button" data-action="quiz-length" data-length="15" aria-pressed="false"><strong>١٥</strong><small>تحدّي طويل</small></button>
+    </div>
+    <p class="quiz-length-help">يُطبّق الاختيار على التحدّي الفردي وسباق السرعة، ويُحفظ تلقائياً. بقية الأطوار تحتفظ بإعداداتها الخاصة.</p>
+  </section>
+
   <section class="free-play-section" aria-labelledby="free-play-title">
           <div class="section-heading"><div><span class="section-kicker">تدرّب دون فتح مراحل</span><h2 id="free-play-title">اختر مجالاً معرفياً</h2></div><button class="text-link" data-action="start-mixed">جولة شاملة <span>←</span></button></div>
           <div class="category-grid" id="category-grid">

@@ -426,3 +426,48 @@ body.arena-v17 .screen.active{animation:arenaPageIn .25s cubic-bezier(.2,.7,.25,
  body.arena-v17 .brand-mark:after,body.arena-v17 .crest-ring{animation:none}
  body.arena-v17 .screen.active{animation:none}
 }
+
+
+/* Fursan Al-Marifa 1.8.0 — configurable round length and clearer mobile controls */
+body.arena-v18{background:radial-gradient(ellipse at 50% -15%,rgba(214,232,216,.78),transparent 43%),linear-gradient(180deg,#f7faf7 0%,#edf3ee 100%)}
+body.arena-v18 .quiz-length-panel{position:relative;overflow:hidden;margin:18px 0 17px;padding:18px;border:1px solid #dce8de;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f7fbf7 100%);box-shadow:0 10px 25px rgba(25,66,41,.055)}
+body.arena-v18 .quiz-length-panel:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#1f8052,#ddc181,#1f8052)}
+body.arena-v18 .quiz-length-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+body.arena-v18 .quiz-length-heading h2{margin:3px 0;color:#1b4932;font-size:18px;font-weight:1000}
+body.arena-v18 .quiz-length-heading p{margin:0;color:#7e8d82;font-size:10px;line-height:1.7}
+body.arena-v18 .quiz-length-current{flex:0 0 auto;padding:8px 11px;border:1px solid #e6d8b9;border-radius:11px;background:#fff9eb;color:#98743e;font-size:10px;font-weight:950}
+body.arena-v18 .quiz-length-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+body.arena-v18 .quiz-length-choice{display:flex;min-width:0;min-height:62px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #dfe9e1;border-radius:14px;background:#fff;color:#365b43;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+body.arena-v18 .quiz-length-choice strong{font-size:20px;font-weight:1000;line-height:1.25}
+body.arena-v18 .quiz-length-choice small{color:#849187;font-size:9px;font-weight:800}
+body.arena-v18 .quiz-length-choice.is-selected{border-color:#267d50;background:linear-gradient(145deg,#1e7048,#155437);color:#fff4dc;box-shadow:0 7px 17px rgba(24,96,57,.18),inset 0 1px rgba(255,255,255,.18)}
+body.arena-v18 .quiz-length-choice.is-selected small{color:rgba(255,246,224,.78)}
+body.arena-v18 .quiz-length-choice:active{transform:scale(.97)}
+body.arena-v18 .quiz-length-choice:focus-visible{outline:3px solid rgba(193,153,80,.55);outline-offset:3px}
+body.arena-v18 .quiz-length-help{margin:11px 0 0;color:#87948b;font-size:9px;line-height:1.8}
+body.arena-v18 .quiz-topline{border-bottom-color:#dce8de}
+body.arena-v18 .quiz-progress{overflow:hidden;border-radius:99px;background:#e7efe8}
+body.arena-v18 .quiz-progress span{border-radius:99px;transition:width .25s ease}
+body.arena-v18 .timer-chip{font-variant-numeric:tabular-nums}
+body.arena-v18 .answer-option{min-height:62px;touch-action:manipulation}
+body.arena-v18 .answer-option:focus-visible{outline:3px solid rgba(194,154,83,.55);outline-offset:2px}
+body.arena-v18 .answer-feedback{border:1px solid #dce9de;box-shadow:0 7px 18px rgba(29,77,47,.055)}
+body.arena-v18 .answer-feedback.is-wrong{border-color:#e8d4d0}
+body.arena-v18 .btn-next{box-shadow:0 7px 18px rgba(158,119,54,.14)}
+@media(max-width:760px){
+ body.arena-v18 .quiz-length-panel{margin:14px 0;padding:14px;border-radius:17px}
+ body.arena-v18 .quiz-length-heading h2{font-size:16px}
+ body.arena-v18 .quiz-length-heading p{font-size:9px}
+ body.arena-v18 .quiz-length-options{gap:7px}
+ body.arena-v18 .quiz-length-choice{min-height:56px;border-radius:12px}
+ body.arena-v18 .quiz-length-choice strong{font-size:18px}
+ body.arena-v18 .quiz-length-help{font-size:8px}
+ body.arena-v18 .answer-option{min-height:58px}
+}
+@media(max-width:380px){
+ body.arena-v18 .quiz-length-heading{align-items:flex-start}
+ body.arena-v18 .quiz-length-current{padding:7px 8px;font-size:8px}
+ body.arena-v18 .quiz-length-choice{min-height:52px}
+}
+@media(hover:none){body.arena-v18 .quiz-length-choice:active{transform:scale(.975)}}
+@media(prefers-reduced-motion:reduce){body.arena-v18 .quiz-length-choice,body.arena-v18 .quiz-progress span{transition:none}}
