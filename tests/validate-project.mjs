@@ -167,7 +167,7 @@ assert.match(modernCss, /\.room-panel/);
 assert.match(modernCss, /\.profile-hero/);
 assert.match(modernCss, /\.bottom-nav/);
 assert.match(modernCss, /prefers-reduced-motion/);
-assert.match(modernCss, /max-width: 380px/);
+assert.match(modernCss, /max-width:\s*380px/);
 
 const teamStart = js.indexOf('const ROOM_TEAM_IDS = Object.freeze');
 const teamEnd = js.indexOf('function cleanName', teamStart);
