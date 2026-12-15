@@ -762,3 +762,14 @@ body.arena-v19 button:focus-visible,body.arena-v19 a:focus-visible,input:focus-v
 }
 @media(hover:none){body.arena-v19 .home-arena-tile:hover,body.arena-v19 .answer-option:hover{transform:none}body.arena-v19 .home-arena-tile:active,body.arena-v19 .answer-option:active:not(:disabled){transform:scale(.985)}}
 @media(prefers-reduced-motion:reduce){body.arena-v19 .screen.active,body.arena-v19 .crest-ring,body.arena-v19 .home-hero:after{animation:none}body.arena-v19 .home-arena-tile,body.arena-v19 .answer-option,body.arena-v19 .lifeline-button{transition:none}}
+
+
+/* Studio refinement: let the quiz breathe outside the gold challenge and add a clear final-answer lock-in. */
+body.arena-v19 .studio-play-layout:not(.has-ladder){grid-template-columns:minmax(0,1fr)}
+body.arena-v19 .confirm-millionaire-answer{width:100%;min-height:52px;margin-top:13px;border:1px solid rgba(255,240,205,.58);border-radius:14px;background:linear-gradient(135deg,#f6df9f,#d3a34c 70%,#ae7a32);color:#122641;font-size:13px;font-weight:1000;letter-spacing:.1px;box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.55);animation:studioConfirmIn .22s ease both}
+body.arena-v19 .confirm-millionaire-answer[hidden]{display:none}
+body.arena-v19 .answer-option.is-selected{border-color:#f2ce79;background:linear-gradient(135deg,#59482c,#273750);box-shadow:0 0 0 2px rgba(232,195,111,.17),0 10px 22px rgba(0,0,0,.2);transform:translateY(-1px)}
+body.arena-v19 .answer-option.is-selected .answer-letter{border-color:#efcb75;background:#dfb85f;color:#162b43}
+@keyframes studioConfirmIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:760px){body.arena-v19 .confirm-millionaire-answer{min-height:48px;margin-top:10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){body.arena-v19 .confirm-millionaire-answer{animation:none}}

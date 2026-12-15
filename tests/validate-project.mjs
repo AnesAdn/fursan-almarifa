@@ -252,3 +252,9 @@ assert.match(js, /function useMillionaireLifeline\(kind\)/);
 assert.match(js, /case 'millionaire': startQuiz\('all', 'millionaire', 15\)/);
 assert.match(modernCss, /Grand Quiz Studio/);
 assert.match(modernCss, /body\.arena-v19 \.studio-play-layout/);
+
+assert.match(html, /id="confirm-millionaire-answer"/);
+assert.match(js, /data-confirm-millionaire/);
+assert.match(js, /function answerQuestion\(choice, timedOut = false, confirmed = false\)/);
+assert.match(modernCss, /studio-play-layout:not\(\.has-ladder\)/);
+assert.match(modernCss, /\.answer-option\.is-selected/);

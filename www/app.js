@@ -455,7 +455,7 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   if (questions.length < selectedCount) { showToast('عدد الأسئلة في هذا المجال لا يكفي لهذا الطول من الجولة.'); return; }
   game = {
     category, mode: dailyAlready ? 'classic' : mode, questions, index: 0, score: 0, correct: 0, streak: 0,
-    answers: [], lifelines: { fifty: false, audience: false, switch: false }, millionairePrize: 0, safePrize: 0, finalPrize: 0, failed: false,
+    answers: [], selectedChoice: null, lifelines: { fifty: false, audience: false, switch: false }, millionairePrize: 0, safePrize: 0, finalPrize: 0, failed: false,
     timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
     startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode, count: selectedCount }
   };
@@ -472,6 +472,11 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
 }
 function renderQuestion() {
   if (!game) return;
+  game.selectedChoice = null;
+  const confirmButton = $('#confirm-millionaire-answer');
+  if (confirmButton) confirmButton.hidden = true;
+  const quizLayout = $('.studio-play-layout');
+  if (quizLayout) quizLayout.classList.toggle('has-ladder', game.mode === 'millionaire');
   const question = game.questions[game.index];
   game.timeLeft = game.mode === 'millionaire' ? 0 : (game.timeLimit || QUESTION_TIME);
   game.deadline = Date.now() + game.timeLeft * 1000;
@@ -533,7 +538,7 @@ function renderMillionaireLifelines() {
   const lifelines = game.lifelines || (game.lifelines = { fifty: false, audience: false, switch: false });
   panel.querySelectorAll('[data-lifeline]').forEach(button => {
     const used = Boolean(lifelines[button.dataset.lifeline]);
-    button.disabled = game.submitted || used;
+    button.disabled = game.submitted || game.selectedChoice !== null || used;
     button.classList.toggle('is-used', used);
     button.setAttribute('aria-label', (button.querySelector('span')?.textContent || 'وسيلة مساعدة') + (used ? '، استُخدمت' : ''));
   });
@@ -647,9 +652,23 @@ function tickTimer() {
   if (game.timeLeft <= 5) $('#timer-chip').classList.add('urgent');
   if (game.timeLeft <= 0) answerQuestion(-1, true);
 }
-function answerQuestion(choice, timedOut = false) {
+function answerQuestion(choice, timedOut = false, confirmed = false) {
   if (!game || game.submitted) return;
+  if (game.mode === 'millionaire' && !confirmed && !timedOut) {
+    if (!Number.isInteger(choice) || choice < 0 || choice > 3) return;
+    game.selectedChoice = choice;
+    $$('.answer-option').forEach((button, index) => button.classList.toggle('is-selected', index === choice));
+    const confirmButton = $('#confirm-millionaire-answer');
+    confirmButton.hidden = false;
+    confirmButton.textContent = 'تثبيت الإجابة ' + LETTERS[choice];
+    renderMillionaireLifelines();
+    return;
+  }
+  if (game.mode === 'millionaire' && !confirmed) return;
+  const confirmButton = $('#confirm-millionaire-answer');
+  if (confirmButton) confirmButton.hidden = true;
   game.submitted = true;
+  renderMillionaireLifelines();
   clearInterval(timerHandle);
   const question = game.questions[game.index];
   const isCorrect = choice === question.correct;
@@ -1478,6 +1497,8 @@ document.addEventListener('click', event => {
   if (categoryButton) { startQuiz(categoryButton.dataset.category, 'classic'); return; }
   const choiceButton = event.target.closest('[data-choice]');
   if (choiceButton) { answerQuestion(Number(choiceButton.dataset.choice)); return; }
+  const confirmMillionaireButton = event.target.closest('[data-confirm-millionaire]');
+  if (confirmMillionaireButton && game?.selectedChoice !== null && game?.selectedChoice !== undefined) { answerQuestion(game.selectedChoice, false, true); return; }
   const lifelineButton = event.target.closest('[data-lifeline]');
   if (lifelineButton) { useMillionaireLifeline(lifelineButton.dataset.lifeline || ''); return; }
   const roomChoice = event.target.closest('[data-room-choice]');
