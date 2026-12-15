@@ -8,6 +8,49 @@ const QUESTION_COUNT = 10;
 const QUESTION_TIME = 20;
 const ROOM_QUESTION_TIME = 20;
 const SPEED_QUESTION_TIME = 10;
+const ROOM_TEAM_IDS = Object.freeze(['falcons', 'tigers']);
+const ROOM_TEAM_META = Object.freeze({
+  falcons: Object.freeze({ id: 'falcons', name: 'الصقور', mascot: '🦅', slogan: 'سرعة • تركيز • حسم' }),
+  tigers: Object.freeze({ id: 'tigers', name: 'النمور', mascot: '🐯', slogan: 'قوة • شجاعة • إصرار' })
+});
+function getRoomTeam(player, fallbackIndex = 0) {
+  if (player?.team === 'falcons' || player?.team === 'tigers') return player.team;
+  return fallbackIndex % 2 === 0 ? 'falcons' : 'tigers';
+}
+function chooseRoomTeam(players = {}, excludedUid = '') {
+  const counts = { falcons: 0, tigers: 0 };
+  Object.entries(players || {}).forEach(([uid, player], index) => {
+    if (uid === excludedUid) return;
+    counts[getRoomTeam(player, index)] += 1;
+  });
+  return counts.falcons <= counts.tigers ? 'falcons' : 'tigers';
+}
+function calculateRoomTeamStats(room = {}, questionBank = []) {
+  const teams = ROOM_TEAM_IDS.map(id => ({ ...ROOM_TEAM_META[id], correct: 0, answered: 0, points: 0, players: [] }));
+  const byId = new Map(teams.map(team => [team.id, team]));
+  const questions = new Map((Array.isArray(questionBank) ? questionBank : []).map(question => [question.id, question]));
+  const ids = Array.isArray(room?.match?.questionIds) ? room.match.questionIds : [];
+  Object.entries(room?.players || {}).forEach(([uid, player], index) => {
+    const teamId = getRoomTeam(player, index);
+    const member = { uid, name: String(player?.name || 'فارس'), team: teamId, correct: 0, answered: 0, points: 0 };
+    ids.forEach((questionId, questionIndex) => {
+      const answer = room?.answers?.[uid]?.[questionIndex];
+      if (!answer || !Number.isInteger(Number(answer.choice))) return;
+      member.answered += 1;
+      const question = questions.get(questionId);
+      if (question && Number(answer.choice) === Number(question.correct)) member.correct += 1;
+    });
+    member.points = member.correct * 100;
+    const team = byId.get(teamId);
+    team.players.push(member);
+    team.correct += member.correct;
+    team.answered += member.answered;
+    team.points += member.points;
+  });
+  teams.forEach(team => team.players.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, 'ar')));
+  return teams;
+}
+
 const LETTERS = ['أ', 'ب', 'ج', 'د'];
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -897,27 +940,80 @@ function showRoomPanel() {
   $('#room-panel').hidden = false;
   if (!$('#screen-rooms').classList.contains('active')) setScreen('rooms');
 }
+function renderRoomTeamLobby(room, players) {
+  const currentTeam = getRoomTeam(room.players?.[roomSession.uid], players.findIndex(player => player.uid === roomSession.uid));
+  $('#room-player-list').innerHTML = ROOM_TEAM_IDS.map(teamId => {
+    const meta = ROOM_TEAM_META[teamId];
+    const members = players.filter(player => player.team === teamId);
+    const mine = members.some(player => player.uid === roomSession.uid);
+    const membersHtml = members.length
+      ? members.map(player => '<div class="room-team-member' + (player.uid === roomSession.uid ? ' is-you' : '') + '">' +
+          '<span class="room-team-member-avatar">' + escapeHTML([...cleanName(player.name)][0] || 'ف') + '</span>' +
+          '<span class="room-team-member-name"><strong>' + escapeHTML(player.name) + '</strong>' +
+          (player.uid === room.hostUid ? '<small>قائد الغرفة</small>' : player.uid === roomSession.uid ? '<small>أنت</small>' : '') +
+          '</span><span class="room-team-ready">' + (player.ready ? '✓ جاهز' : 'ينتظر') + '</span></div>').join('')
+      : '<div class="room-team-empty">بانتظار أول فارس في هذا الفريق</div>';
+    const control = room.status === 'lobby'
+      ? (mine
+          ? '<div class="room-team-current">أنت ضمن هذا الفريق <span>✓</span></div>'
+          : '<button class="room-team-join" type="button" data-action="select-room-team" data-team="' + teamId + '"' + (members.length >= 4 ? ' disabled' : '') + '>انضم إلى الفريق <span>←</span></button>')
+      : '';
+    return '<section class="room-team-card" data-team="' + teamId + '">' +
+      '<div class="room-team-card-head"><span class="room-team-mascot">' + meta.mascot + '</span><span><strong>فريق ' + meta.name + '</strong><small>' + meta.slogan + '</small></span>' +
+      '<b class="room-team-count">' + members.length + '/4</b></div>' +
+      '<div class="room-team-roster">' + membersHtml + '</div>' + control + '</section>';
+  }).join('');
+  $('#room-player-list').dataset.currentTeam = currentTeam;
+}
+function renderRoomScoreboard(room, final = false) {
+  const board = $('#room-team-scoreboard');
+  if (!board) return;
+  const teams = calculateRoomTeamStats(room, QUESTIONS);
+  const totalPoints = teams.reduce((sum, team) => sum + team.points, 0);
+  board.innerHTML = '<div class="room-scoreboard-heading"><span>' + (final ? '🏆 النتيجة النهائية' : '⚔️ المواجهة المباشرة') + '</span><small>' + (final ? 'حصيلة الفريقين' : 'النقاط تتحدّث مع كل إجابة') + '</small></div>' +
+    '<div class="room-scoreboard-teams">' + teams.map(team => {
+      const share = totalPoints ? Math.round(team.points / totalPoints * 100) : 50;
+      return '<article class="room-score-team" data-team="' + team.id + '">' +
+        '<div class="room-score-team-top"><span class="room-score-mascot">' + team.mascot + '</span><span class="room-score-team-name">فريق ' + team.name + '</span>' +
+        '<strong class="room-score-points">' + team.points.toLocaleString('ar') + '<small> نقطة</small></strong></div>' +
+        '<div class="room-score-meter" role="progressbar" aria-label="نسبة نقاط فريق ' + team.name + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + share + '"><span style="width:' + share + '%"></span></div>' +
+        '<div class="room-score-team-meta"><span>' + team.correct.toLocaleString('ar') + ' صحيحة</span><span>' + team.answered.toLocaleString('ar') + ' إجابة</span><span>' + team.players.length.toLocaleString('ar') + ' فرسان</span></div></article>';
+    }).join('<div class="room-score-vs">VS</div>') + '</div>';
+  board.hidden = false;
+}
 function displayRoom(room) {
   if (!roomSession || !room) return;
   roomSession.data = room;
   showRoomPanel();
   const isHost = room.hostUid === roomSession.uid;
-  const players = Object.entries(room.players || {}).map(([uid, player]) => ({ uid, ...player }));
+  const players = Object.entries(room.players || {}).map(([uid, player], index) => ({
+    uid, ...(player || {}), team: getRoomTeam(player, index)
+  }));
+  const teams = calculateRoomTeamStats(room, QUESTIONS);
+  const hasBothTeams = teams.every(team => team.players.length > 0);
+  const allReady = players.length > 0 && players.every(player => player.ready);
   $('#room-code-display').textContent = roomSession.code;
-  $('#room-panel-title').textContent = room.status === 'lobby' ? 'غرفة الفرسان' : room.status === 'playing' ? 'المنافسة جارية' : 'نتائج الميدان';
-  $('#room-state-label').textContent = room.status === 'lobby' ? 'غرفة الانتظار' : room.status === 'playing' ? 'ميدان مباشر' : 'انتهت الجولة';
-  $('#room-player-count').textContent = `${players.length} / 8`;
-  $('#room-player-list').innerHTML = players.map((player, index) => `<div class="room-player"><span class="room-player-avatar">${escapeHTML([...cleanName(player.name)][0] || 'ف')}</span><strong>${escapeHTML(player.name)}${player.uid === room.hostUid ? ' <small>المضيف</small>' : ''}</strong><small>${player.ready ? 'جاهز' : 'ينتظر'}</small></div>`).join('');
+  $('#room-panel-title').textContent = room.status === 'lobby' ? 'تشكيل الفريقين' : room.status === 'playing' ? 'المواجهة الحيّة' : 'تتويج الأبطال';
+  $('#room-state-label').textContent = room.status === 'lobby' ? 'مرحلة تجهيز الفرق' : room.status === 'playing' ? 'المعركة جارية الآن' : 'انتهت المواجهة';
+  $('#room-player-count').textContent = players.length.toLocaleString('ar') + ' / 8';
+  renderRoomTeamLobby(room, players);
+  $('#room-player-list').hidden = room.status !== 'lobby';
+  $('#room-team-scoreboard').hidden = room.status === 'lobby';
+  if (room.status !== 'lobby') renderRoomScoreboard(room, room.status === 'finished');
   $('#room-ready-button').hidden = room.status !== 'lobby';
-  $('#room-ready-button').textContent = room.players?.[roomSession.uid]?.ready ? 'إلغاء الجاهزية' : 'أنا جاهز';
+  $('#room-ready-button').textContent = room.players?.[roomSession.uid]?.ready ? 'أنا جاهز للقتال ✓' : 'أنا جاهز';
   $('#room-start-button').hidden = room.status !== 'lobby' || !isHost;
-  $('#room-start-button').disabled = players.length < 2 || !players.every(player => player.ready);
-  $('.room-panel-actions').hidden = false;
+  $('#room-start-button').disabled = players.length < 2 || !hasBothTeams || !allReady;
+  $('.room-panel-actions').hidden = room.status !== 'lobby';
   $('#room-game-area').hidden = room.status === 'lobby';
   if (room.status !== 'playing') { clearInterval(roomTicker); roomTicker = null; }
   if (room.status === 'lobby') {
-    $('#room-status').textContent = isHost ? (players.length < 2 ? 'شارك الرمز مع أصدقائك. تبدأ المسابقة عند حضور فارس آخر على الأقل.' : 'كل الفرسان جاهزون. ابدأ المسابقة متى شئت.') : 'أنت في غرفة الانتظار. استعد لانطلاق المنافسة.';
-    $('#room-start-button').textContent = 'ابدأ المسابقة';
+    $('#room-status').textContent = !hasBothTeams
+      ? 'وزّع الفرسان على الفريقين؛ يجب أن يضم كل فريق لاعباً واحداً على الأقل.'
+      : !allReady
+        ? 'اكتمل الفريقان. على كل فارس تأكيد الجاهزية قبل انطلاق المواجهة.'
+        : isHost ? 'الفريقان جاهزان! افتح المواجهة عندما تريد.' : 'تم تشكيل الفريقين. استعد للمواجهة!';
+    $('#room-start-button').textContent = 'ابدأ المعركة ⚔';
   } else if (room.status === 'playing') {
     renderRoomQuestion(room, isHost);
   } else if (room.status === 'finished') {
@@ -945,7 +1041,7 @@ async function createRoom() {
     const roomRef = ref(connection.db, `rooms/${code}`);
     const roomData = {
       hostUid: uid, status: 'lobby', category, createdAt: connection.sdk.serverTimestamp(),
-      players: { [uid]: { name, ready: true, joinedAt: connection.sdk.serverTimestamp() } },
+      players: { [uid]: { name, team: 'falcons', ready: true, joinedAt: connection.sdk.serverTimestamp() } },
       match: null, answers: null
     };
     await set(roomRef, roomData);
@@ -978,7 +1074,8 @@ async function joinRoom() {
     if (room.status !== 'lobby') { showToast('هذه الغرفة بدأت المسابقة أو انتهت.'); return; }
     const players = Object.keys(room.players || {});
     if (!room.players?.[uid] && players.length >= 8) { showToast('الغرفة مكتملة (8 فرسان).'); return; }
-    await set(ref(connection.db, `rooms/${code}/players/${uid}`), { name, ready: true, joinedAt: connection.sdk.serverTimestamp() });
+    const selectedTeam = room.players?.[uid]?.team || chooseRoomTeam(room.players || {}, uid);
+    await set(ref(connection.db, `rooms/${code}/players/${uid}`), { name, team: selectedTeam, ready: true, joinedAt: connection.sdk.serverTimestamp() });
     roomSession = { code, uid, isHost: room.hostUid === uid, ref: roomRef, db: connection.db, sdk: connection.sdk, unsubscribe: null, data: room, playerName: name };
     roomSession.unsubscribe = onValue(roomRef, next => { if (next.exists()) displayRoom(next.val()); else leaveRoomUI('أُغلقت الغرفة.'); });
     try { await onDisconnect(ref(connection.db, `rooms/${code}/players/${uid}`)).remove(); } catch { /* Presence cleanup is best effort. */ }
@@ -990,21 +1087,41 @@ async function joinRoom() {
     if (button) button.disabled = false;
   }
 }
+async function selectRoomTeam(teamId) {
+  if (!roomSession || !ROOM_TEAM_IDS.includes(teamId) || roomSession.data?.status !== 'lobby') return;
+  const current = roomSession.data.players?.[roomSession.uid];
+  if (!current) return;
+  if (getRoomTeam(current) === teamId) return;
+  const teamCount = Object.entries(roomSession.data.players || {}).filter(([uid, player], index) =>
+    uid !== roomSession.uid && getRoomTeam(player, index) === teamId
+  ).length;
+  if (teamCount >= 4) { showToast('هذا الفريق اكتمل. اختر الفريق الآخر.'); return; }
+  try {
+    await roomSession.sdk.update(
+      roomSession.sdk.ref(roomSession.db, 'rooms/' + roomSession.code + '/players/' + roomSession.uid),
+      { team: teamId, ready: false }
+    );
+    showToast('تم تغيير فريقك. أكّد جاهزيتك من جديد.');
+  } catch (error) { showToast(firebaseErrorMessage(error)); }
+}
 async function toggleRoomReady() {
   if (!roomSession) return;
   const player = roomSession.data?.players?.[roomSession.uid];
   if (!player) return;
-  try { await roomSession.sdk.update(roomSession.sdk.ref(roomSession.db, `rooms/${roomSession.code}/players/${roomSession.uid}`), { ready: !player.ready }); }
+  try { await roomSession.sdk.update(roomSession.sdk.ref(roomSession.db, 'rooms/' + roomSession.code + '/players/' + roomSession.uid), { ready: !player.ready }); }
   catch (error) { showToast(firebaseErrorMessage(error)); }
 }
 async function startRoomGame() {
   if (!roomSession) return;
   const room = roomSession.data;
   const players = Object.values(room?.players || {});
-  if (room.hostUid !== roomSession.uid || players.length < 2 || !players.every(player => player.ready)) {
-    showToast('يجب حضور فارسَين على الأقل وأن يكون الجميع جاهزاً.'); return;
+  const teams = calculateRoomTeamStats(room, QUESTIONS);
+  const hasBothTeams = teams.every(team => team.players.length > 0);
+  if (room.hostUid !== roomSession.uid || players.length < 2 || !hasBothTeams || !players.every(player => player.ready)) {
+    showToast('تحتاج المواجهة إلى فريقين، وفارس واحد على الأقل في كل فريق، وأن يكون الجميع جاهزاً.'); return;
   }
   const pool = room.category === 'all' ? QUESTIONS : QUESTIONS.filter(question => question.category === room.category);
+  if (pool.length < QUESTION_COUNT) { showToast('عدد الأسئلة في هذا المجال لا يكفي لجولة كاملة.'); return; }
   const questions = shuffle(pool).slice(0, QUESTION_COUNT);
   try {
     await roomSession.sdk.update(roomSession.ref, {
@@ -1027,14 +1144,27 @@ function renderRoomQuestion(room, isHost) {
   const allAnswered = players.length > 0 && currentAnswers.length === players.length;
   const category = CATEGORY_MAP[question.category]?.name || '';
   const remaining = Math.max(0, ROOM_QUESTION_TIME - Math.floor((Date.now() - Number(match.startedAt || Date.now())) / 1000));
-  area.innerHTML = `
-    <div class="room-question-top"><div class="question-kicker"><span class="question-diamond">✦</span><span>السؤال ${index + 1} من ${questionIds.length}</span><span class="question-separator">•</span><span>${escapeHTML(category)}</span></div><span class="room-shared-timer">${remaining}ث</span></div>
-    <h3 class="room-game-question">${escapeHTML(question.q)}</h3>
-    <div class="room-game-options">${question.a.map((answer, i) => `<button data-room-choice="${i}" ${myAnswer !== undefined ? 'disabled' : ''} class="${myAnswer?.choice === i ? 'selected' : ''}">${LETTERS[i]}. ${escapeHTML(answer)}</button>`).join('')}</div>
-    <div class="room-status">إجابات وصلت: ${currentAnswers.length} من ${players.length}${myAnswer !== undefined ? ' • تم تسجيل إجابتك' : ' • اختر إجابتك'}</div>
-    ${isHost ? `<button class="btn btn-gold btn-full" data-action="room-next" ${allAnswered ? '' : 'disabled'}>${index === questionIds.length - 1 ? 'إنهاء المسابقة وعرض النتائج' : 'انتقل للسؤال التالي'} (${currentAnswers.length}/${players.length})</button>` : ''}
-  `;
-  $('#room-status').textContent = myAnswer !== undefined ? 'تم استلام إجابتك. انتظر انتقال المضيف للسؤال التالي.' : 'أجب قبل انتهاء الوقت أو انتقال المضيف للسؤال التالي.';
+  const teamResponse = ROOM_TEAM_IDS.map(teamId => {
+    const count = Object.entries(room.players || {}).filter(([uid, player], playerIndex) =>
+      getRoomTeam(player, playerIndex) === teamId && answerMap[uid]?.[index] !== undefined
+    ).length;
+    return '<span class="room-response-chip" data-team="' + teamId + '">' + ROOM_TEAM_META[teamId].mascot + ' ' + count + '</span>';
+  }).join('');
+  area.innerHTML =
+    '<div class="room-round-top"><span class="room-round-label">السؤال ' + (index + 1).toLocaleString('ar') + ' من ' + questionIds.length.toLocaleString('ar') + '</span>' +
+    '<span class="room-round-category">' + escapeHTML(category) + '</span><span class="room-shared-timer" role="timer" aria-label="الوقت المتبقي ' + remaining + ' ثانية">' + remaining.toLocaleString('ar') + ' ث</span></div>' +
+    '<div class="room-battle-line"><span>⚔️ جولة المواجهة</span><span>الإجابات وصلت ' + currentAnswers.length.toLocaleString('ar') + '/' + players.length.toLocaleString('ar') + '</span></div>' +
+    '<h3 class="room-game-question">' + escapeHTML(question.q) + '</h3>' +
+    '<div class="room-game-options">' + question.a.map((answer, i) =>
+      '<button type="button" data-room-choice="' + i + '" ' + (myAnswer !== undefined ? 'disabled aria-pressed="' + (myAnswer.choice === i) + '"' : 'aria-pressed="false"') +
+      ' class="' + (myAnswer?.choice === i ? 'selected' : '') + '">' +
+      '<span class="room-answer-letter">' + LETTERS[i] + '</span><span>' + escapeHTML(answer) + '</span></button>'
+    ).join('') + '</div>' +
+    '<div class="room-team-response">' + teamResponse + '</div>' +
+    '<div class="room-answer-state">' + (myAnswer !== undefined ? '✓ تم تسجيل إجابتك — تابع نقاط فريقك في لوحة المواجهة.' : 'اختر إجابتك قبل انتهاء الوقت لتكسب فريقك 100 نقطة.') + '</div>' +
+    (isHost ? '<button class="btn btn-gold btn-full room-next-round" data-action="room-next" ' + (allAnswered ? '' : 'disabled') + '>' +
+      (index === questionIds.length - 1 ? 'اعرض أبطال الميدان 🏆' : 'السؤال التالي ←') + ' (' + currentAnswers.length + '/' + players.length + ')</button>' : '');
+  $('#room-status').textContent = myAnswer !== undefined ? 'إجابتك مسجّلة. النقاط تُحدّث مباشرة للفريقين.' : 'أسرع قبل انتهاء الوقت؛ كل إجابة صحيحة تمنح فريقك 100 نقطة.';
   $('.room-panel-actions').hidden = true;
   if (roomSession.timerIndex !== index) {
     clearInterval(roomTicker);
@@ -1045,7 +1175,11 @@ function renderRoomQuestion(room, isHost) {
       const liveMatch = roomSession.data.match || {};
       const seconds = Math.max(0, ROOM_QUESTION_TIME - Math.floor((Date.now() - Number(liveMatch.startedAt || Date.now())) / 1000));
       const timerLabel = $('.room-shared-timer');
-      if (timerLabel) timerLabel.textContent = `${seconds}ث`;
+      if (timerLabel) {
+        timerLabel.textContent = seconds.toLocaleString('ar') + ' ث';
+        timerLabel.setAttribute('aria-label', 'الوقت المتبقي ' + seconds + ' ثانية');
+        timerLabel.classList.toggle('is-urgent', seconds <= 5);
+      }
       if (seconds <= 0 && roomSession.data.hostUid === roomSession.uid && !roomSession.advancePending && Date.now() - (roomSession.lastAdvanceAttempt || 0) > 5000) advanceRoomQuestion(true);
     }, 250);
   }
@@ -1083,20 +1217,28 @@ async function advanceRoomQuestion(force = false) {
 }
 function renderRoomResults(room) {
   clearInterval(roomTicker); roomTicker = null;
-  const ids = room.match?.questionIds || [];
-  const scores = Object.entries(room.players || {}).map(([uid, player]) => {
-    let correct = 0;
-    ids.forEach((questionId, index) => {
-      const question = QUESTIONS.find(item => item.id === questionId);
-      const answer = room.answers?.[uid]?.[index];
-      if (question && answer && answer.choice === question.correct) correct++;
-    });
-    return { uid, name: player.name || 'فارس', correct, score: correct * 100 };
-  }).sort((a, b) => b.score - a.score);
-  $('#room-game-area').innerHTML = `<span class="pill pill-gold">النتيجة النهائية</span><h3 class="room-game-question">أبطال هذه الجولة</h3><div class="room-leaderboard">${scores.map((item, index) => `<div class="room-leader-row"><span>${index === 0 ? '♛' : index + 1}</span><span>${escapeHTML(item.name)}</span><span>${item.correct}/${ids.length} صحيحة</span><strong>${item.score} نقطة</strong></div>`).join('')}</div><div class="room-status">تُحسب النتائج من الإجابات المسجّلة في الغرفة. نظام الترتيب هنا وديّ بين الأصدقاء.</div>`;
+  const teams = calculateRoomTeamStats(room, QUESTIONS);
+  const winner = teams[0].points === teams[1].points ? null : [...teams].sort((a, b) => b.points - a.points)[0];
+  const scores = teams.flatMap(team => team.players.map(player => ({ ...player, teamName: team.name })))
+    .sort((a, b) => b.points - a.points || b.correct - a.correct);
+  renderRoomScoreboard(room, true);
+  $('#room-game-area').innerHTML =
+    '<div class="room-champion-banner">' +
+      '<span class="room-champion-cup">🏆</span><div><small>' + (winner ? 'أبطال هذه المواجهة' : 'مواجهة متعادلة') + '</small>' +
+      '<h3>' + (winner ? 'فريق ' + winner.name + ' ينتصر!' : 'تعادل الفريقين!') + '</h3>' +
+      '<p>' + (winner ? 'أداء جماعي رائع من فرسان ' + winner.name + '.' : 'تقارب الفريقان في النقاط؛ جولة أخرى تحسم اللقب.') + '</p></div></div>' +
+    '<div class="room-final-rank-title">ترتيب الفرسان</div><div class="room-leaderboard">' +
+    scores.map((item, index) =>
+      '<div class="room-leader-row" data-team="' + item.team + '">' +
+      '<span class="room-rank-number">' + (index === 0 ? '♛' : (index + 1).toLocaleString('ar')) + '</span>' +
+      '<span class="room-rank-player"><strong>' + escapeHTML(item.name) + '</strong><small>فريق ' + item.teamName + '</small></span>' +
+      '<span class="room-rank-correct">' + item.correct.toLocaleString('ar') + ' صحيحة</span><strong>' + item.points.toLocaleString('ar') + ' نقطة</strong></div>'
+    ).join('') + '</div>' +
+    '<div class="room-status">احتُسبت نقاط الفريقين من الإجابات الصحيحة المسجّلة في الأسئلة العشرة.</div>';
   $('#room-game-area').hidden = false;
+  $('#room-player-list').hidden = true;
   $('.room-panel-actions').hidden = true;
-  $('#room-status').textContent = 'انتهت المنافسة. يمكنك نسخ الرمز لمشاركة الغرفة في جولة جديدة بعد إنشاء غرفة أخرى.';
+  $('#room-status').textContent = 'انتهت المواجهة. النتيجة محفوظة في الغرفة ما دامت مفتوحة.';
 }
 async function leaveRoom() {
   if (!roomSession) { leaveRoomUI(); return; }
@@ -1220,6 +1362,7 @@ document.addEventListener('click', event => {
     case 'create-room': createRoom(); break;
     case 'join-room': joinRoom(); break;
     case 'room-ready': toggleRoomReady(); break;
+    case 'select-room-team': selectRoomTeam(actionButton.dataset.team || ''); break;
     case 'room-start': startRoomGame(); break;
     case 'room-next': advanceRoomQuestion(); break;
     case 'leave-room': leaveRoom(); break;

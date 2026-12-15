@@ -25,7 +25,7 @@ assert.match(html, /href="mobile\.css"/);
 assert.match(mobile, /safe-area-inset-bottom/);
 assert.match(mobile, /max-width: 380px/);
 assert.match(serviceWorker, /mobile\.css/);
-assert.ok(serviceWorker.includes("fursan-almarifa-v1.3.0"));
+assert.ok(serviceWorker.includes("fursan-almarifa-v1.4.0"));
 assert.match(html, /id="screen-play"/);
 assert.match(html, /id="screen-campaign"/);
 assert.match(html, /data-action="play-hub"/);
@@ -118,8 +118,8 @@ assert.match(js, /fursan-almarifa-progress-v1/);
 assert.match(js, /firebaseSdk/);
 assert.match(js, /sdk: firebaseSdk/);
 assert.match(js, /LEGACY_STORE_KEY = 'fursan-almarifa-progress-v2'/);
-assert.equal(JSON.parse(read('package.json')).version, '1.3.0');
-assert.equal(JSON.parse(read('package.json')).androidVersionCode, 13);
+assert.equal(JSON.parse(read('package.json')).version, '1.4.0');
+assert.equal(JSON.parse(read('package.json')).androidVersionCode, 14);
 assert.match(html, /data-action="speed"/);
 assert.match(workflow, /upload-artifact@v7/);
 assert.match(workflow, /actions\/checkout@v7/);
@@ -144,6 +144,33 @@ assert.ok(rules.rules.rooms.$room.answers.$uid.$questionIndex['.write'].includes
 assert.ok(rules.rules.rooms.$room['.validate'].includes('hasChildren'), 'Room records must have required fields');
 assert.ok(rules.rules.rooms.$room.players['.validate'].includes('<= 8'), 'Rooms must be limited to eight players');
 assert.ok(rules.rules.rooms.$room.answers.$uid.$questionIndex['.validate'].includes('<= 3'), 'Submitted choices must be within the four options');
+
+assert.ok(rules.rules.rooms.$room.players.$uid.team['.validate'].includes('falcons') && rules.rules.rooms.$room.players.$uid.team['.validate'].includes('tigers'), 'Players must use one of the two teams');
+assert.match(html, /id="room-team-scoreboard"/);
+assert.match(html, /class="room-team-lobby"/);
+assert.match(html, /room-hero-matchup/);
+assert.match(html, /معركة الفرق/);
+assert.match(js, /function renderRoomTeamLobby\(room, players\)/);
+assert.match(js, /function renderRoomScoreboard\(room, final = false\)/);
+assert.match(js, /async function selectRoomTeam\(teamId\)/);
+assert.match(js, /calculateRoomTeamStats\(room, QUESTIONS\)/);
+assert.match(appPagesCss, /room-team-lobby/);
+assert.match(appPagesCss, /room-scoreboard-teams/);
+const teamStart = js.indexOf('const ROOM_TEAM_IDS = Object.freeze');
+const teamEnd = js.indexOf('function cleanName', teamStart);
+assert.ok(teamStart >= 0 && teamEnd > teamStart, 'Room team helpers must be defined before app startup');
+const roomHelpers = new Function(js.slice(teamStart, teamEnd) + '\nreturn { chooseRoomTeam, calculateRoomTeamStats, getRoomTeam };')();
+assert.equal(roomHelpers.chooseRoomTeam({ a: { team: 'falcons' }, b: { team: 'falcons' } }), 'tigers');
+const [falcons, tigers] = roomHelpers.calculateRoomTeamStats({
+  players: { a: { name: 'أحمد', team: 'falcons' }, b: { name: 'خالد', team: 'falcons' }, c: { name: 'عمر', team: 'tigers' } },
+  match: { questionIds: ['q1', 'q2'] },
+  answers: { a: { 0: { choice: 0 }, 1: { choice: 1 } }, b: { 0: { choice: 1 }, 1: { choice: 1 } }, c: { 0: { choice: 0 }, 1: { choice: 0 } } }
+}, [{ id: 'q1', correct: 0 }, { id: 'q2', correct: 1 }]);
+assert.equal(falcons.points, 300);
+assert.equal(tigers.points, 100);
+assert.equal(falcons.answered, 4);
+assert.equal(tigers.answered, 2);
+
 console.log('OK: Arabic app shell, unique DOM IDs, manifest, Capacitor config, Android workflow and authenticated room rules.');
 
 assert.ok(js.includes('function toggleHaptics()'));

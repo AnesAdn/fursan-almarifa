@@ -95,7 +95,7 @@
           <div class="mode-deck">
             <article class="mode-card mode-daily"><div class="mode-icon">☼</div><div class="mode-copy"><span>تحدٍ جديد كل يوم</span><h3>مهمة اليوم</h3><p>10 أسئلة ومكافأة يومية.</p></div><button type="button" data-action="daily" aria-label="ابدأ مهمة اليوم">العب الآن <b>←</b></button></article>
             <article class="mode-card mode-speed"><div class="mode-icon">ϟ</div><div class="mode-copy"><span>اختبر سرعة بديهتك</span><h3>سباق السرعة</h3><p>10 ثوانٍ لكل سؤال.</p></div><button type="button" data-action="speed" aria-label="ابدأ سباق السرعة">ابدأ السباق <b>←</b></button></article>
-            <article class="mode-card mode-live"><div class="mode-icon">⚔</div><div class="mode-copy"><span>تحدّ الأصدقاء مباشرة</span><h3>الميدان المباشر</h3><p>غرف خاصة ورمز دعوة.</p></div><button type="button" data-action="rooms" aria-label="افتح الميدان المباشر">ادخل الميدان <b>←</b></button></article>
+            <article class="mode-card mode-live"><div class="mode-icon">⚔</div><div class="mode-copy"><span>الصقور ضد النمور</span><h3>معركة الفرق</h3><p>2–8 فرسان • نقاط مباشرة • فائز واحد.</p></div><button type="button" data-action="rooms" aria-label="افتح معركة الفرق">شكّل فريقك <b>←</b></button></article>
           </div>
         </section>
 
@@ -179,7 +179,7 @@
 
       <section class="screen" id="screen-rooms" aria-label="الميدان الجماعي">
         <div class="page-heading"><button class="icon-button back-button" data-action="home">→</button><div><span class="section-kicker">المنافسة المباشرة</span><h1>ميدان الفرسان</h1><p>اجمع الأصدقاء في غرفة واحدة وتنافسوا سؤالاً بسؤال.</p></div><span class="live-badge" id="room-connection-badge"><i></i><span class="badge-label">يتطلب إعداد الاتصال</span></span></div>
-        <div class="room-hero"><div class="room-emblem">⚔</div><div><span class="pill pill-gold">تحدّي الأصدقاء</span><h2>من فارس الميدان؟</h2><p>أنشئ غرفة خاصة أو انضم إلى غرفة برمز الدعوة.</p></div></div>
+        <div class="room-hero"><div class="room-emblem">⚔</div><div><span class="pill pill-gold">تحدّي الأصدقاء • 2 ضد 2 حتى 4 ضد 4</span><h2>معركة الفرق</h2><p>اختر فريقك، استعدّ، واجمع النقاط لهزيمة المنافس.</p></div><div class="room-hero-matchup" aria-label="الصقور ضد النمور"><span class="room-hero-team" data-team="falcons"><b>🦅</b><small>الصقور</small></span><strong>VS</strong><span class="room-hero-team" data-team="tigers"><b>🐯</b><small>النمور</small></span></div></div>
         <div class="room-setup-grid" id="room-setup-grid">
           <article class="room-action-card"><span class="room-action-icon">＋</span><h3>أنشئ غرفة</h3><p>أنت المضيف. اختر الميدان وشارك الرمز مع أصدقائك.</p><label for="room-name">اسمك في المسابقة</label><input id="room-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><label for="room-category">مجال الأسئلة</label><select id="room-category"><option value="all">كل المجالات</option><option value="quran">القرآن الكريم</option><option value="seerah">السيرة النبوية</option><option value="worship">العبادات والفقه</option><option value="history">التاريخ الإسلامي</option></select><button class="btn btn-gold btn-full" data-action="create-room">إنشاء غرفة مباشرة</button></article>
           <article class="room-action-card join-card"><span class="room-action-icon">⇥</span><h3>انضم إلى غرفة</h3><p>أدخل رمزاً من 6 أحرف وصِل إلى منافسيك.</p><label for="join-code">رمز الغرفة</label><input id="join-code" class="code-input" maxlength="6" placeholder="مثال: A7K2Q9" autocapitalize="characters" autocomplete="off"><label for="join-name">اسمك في المسابقة</label><input id="join-name" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname"><button class="btn btn-outline btn-full" data-action="join-room">انضم الآن <span>←</span></button></article>
@@ -189,7 +189,8 @@
           <div class="room-panel-head"><div><span class="section-kicker" id="room-state-label">غرفة الانتظار</span><h2 id="room-panel-title">غرفة الفرسان</h2></div><button class="icon-button" data-action="leave-room" aria-label="مغادرة الغرفة">×</button></div>
           <div class="room-code-box"><small>رمز الدعوة</small><strong id="room-code-display">------</strong><button class="copy-code" data-action="copy-room-code">نسخ</button><button class="copy-code share-code" data-action="share-room-invite">دعوة ↗</button></div>
           <div class="room-players-title"><strong>الفرسان الحاضرون</strong><span id="room-player-count">1 / 8</span></div>
-          <div id="room-player-list" class="room-player-list"></div>
+          <div id="room-player-list" class="room-team-lobby" aria-live="polite"></div>
+          <div class="room-team-scoreboard" id="room-team-scoreboard" hidden aria-live="polite"></div>
           <div id="room-game-area" class="room-game-area" hidden></div>
           <div class="room-panel-actions"><button class="btn btn-gold" id="room-ready-button" data-action="room-ready">أنا جاهز</button><button class="btn btn-outline" id="room-start-button" data-action="room-start" hidden>ابدأ المسابقة</button></div>
           <p class="room-status" id="room-status">بانتظار انضمام الأصدقاء…</p>
