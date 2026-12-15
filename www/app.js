@@ -210,6 +210,7 @@ function setScreen(name) {
   const navigation = $('.bottom-nav');
   if (navigation) navigation.style.display = name === 'quiz' ? 'none' : 'grid';
   document.body.dataset.screen = name;
+  if (name !== 'quiz') delete document.body.dataset.playMode;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'home' || name === 'play') renderHome();
   if (name === 'campaign') renderCampaignMap();
@@ -427,6 +428,7 @@ function startQuiz(category = 'all', mode = 'classic') {
     answers: [], timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
     startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode }
   };
+  document.body.dataset.playMode = game.mode;
   $('#quiz-mode-label').textContent = mode === 'daily' ? (dailyAlready ? 'مراجعة تحدّي اليوم' : 'تحدّي اليوم') : mode === 'speed' ? 'تحدّي السرعة • 10 ثوانٍ' : 'تحدّي فردي';
   $('#quiz-category-title').textContent = categoryName(category);
   setScreen('quiz');
@@ -675,6 +677,19 @@ function finishQuiz() {
     $("#result-message").textContent = game.mode==="daily" && game.awardedDaily ? "حصلت على مكافأة مهمة اليوم. نراك غداً!" : accuracy>=70 ? "ممتاز! واصل التعلّم ولا تتوقف عن اكتشاف الجديد." : "راجع الشروحات، فالمعرفة تزداد بالمراجعة والممارسة.";
     $("#result-continue").hidden = true;
   }
+  const performance = accuracy >= 90
+    ? { key: 'legend', label: 'أسطورة الميدان' }
+    : accuracy >= 70
+      ? { key: 'gold', label: 'فارس ذهبي' }
+      : accuracy >= 50
+        ? { key: 'rising', label: 'فارس صاعد' }
+        : { key: 'comeback', label: 'العودة أقوى' };
+  const performanceBadge = $('#result-performance');
+  if (performanceBadge) {
+    performanceBadge.textContent = performance.label;
+    performanceBadge.dataset.performance = performance.key;
+  }
+  document.body.dataset.performance = performance.key;
   $('#result-score').textContent = game.score.toLocaleString('ar');
   $('#result-correct').textContent = `${game.correct}/${total}`;
   $('#result-accuracy').textContent = `${accuracy}%`;

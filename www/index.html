@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="app-pages.css">
   <link rel="stylesheet" href="modern-ui.css">
 </head>
-<body>
+<body class="arena-v16">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <header class="topbar">
@@ -41,6 +41,10 @@
               <h1 id="welcome-title">مرحباً بعودتك، <span id="welcome-name">أيها الفارس</span></h1>
               <p>كل إجابة ترفع رتبتك. أكمل رحلتك وافتح الميادين واحداً تلو الآخر.</p>
               <div class="home-rank-line"><span class="rank-gem">♛</span><strong id="level-title">الفارس المبتدئ</strong><span class="rank-divider"></span><small>المستوى <b id="level-number">01</b></small></div>
+              <div class="home-hero-actions">
+                <button class="home-primary-action" type="button" data-action="play-hub">ابدأ اللعب <span>←</span></button>
+                <button class="home-secondary-action" type="button" data-action="rooms"><span>⚔</span> معركة الفرق</button>
+              </div>
             </div>
             <div class="home-crest" aria-hidden="true"><div class="crest-ring"></div><div class="crest-shield"><span>♜</span><small>فارس<br>المعرفة</small></div></div>
           </div>
@@ -67,6 +71,27 @@
           </div>
           <div class="daily-feature-art" aria-hidden="true"><span class="daily-feature-orbit"></span><span class="daily-feature-seal">☼</span><small>DAILY QUEST</small></div>
           <button class="daily-feature-cta" id="home-daily-button" type="button" data-action="daily"><span id="home-daily-button-label">ابدأ مهمة اليوم</span><b>←</b></button>
+        </section>
+
+        <section class="home-arena-launch" aria-labelledby="home-arena-title">
+          <div class="home-arena-launch-head">
+            <div><span class="section-kicker">اختر ساحة المواجهة</span><h2 id="home-arena-title">ماذا ستلعب الآن؟</h2><p>ابدأ تحدّيك بنقرة واحدة.</p></div>
+            <span class="home-arena-live"><i></i> الميدان مفتوح</span>
+          </div>
+          <div class="home-arena-tiles">
+            <button class="home-arena-tile tile-classic" type="button" data-action="start-mixed">
+              <span class="home-arena-icon">♜</span><span class="home-arena-copy"><strong>التحدّي الفردي</strong><small>10 أسئلة • 20 ثانية</small></span><span class="home-arena-arrow">←</span>
+            </button>
+            <button class="home-arena-tile tile-speed" type="button" data-action="speed">
+              <span class="home-arena-icon">ϟ</span><span class="home-arena-copy"><strong>سباق السرعة</strong><small>اختبر سرعة بديهتك</small></span><span class="home-arena-arrow">←</span>
+            </button>
+            <button class="home-arena-tile tile-team" type="button" data-action="rooms">
+              <span class="home-arena-icon">⚔</span><span class="home-arena-copy"><strong>معركة الفرق</strong><small>الصقور ضد النمور</small></span><span class="home-arena-arrow">←</span>
+            </button>
+            <button class="home-arena-tile tile-campaign" type="button" data-action="campaign">
+              <span class="home-arena-icon">♛</span><span class="home-arena-copy"><strong>طور المغامرة</strong><small>12 مرحلة • 36 نجمة</small></span><span class="home-arena-arrow">←</span>
+            </button>
+          </div>
         </section>
 
         <section class="dashboard-journey" aria-labelledby="dashboard-journey-title">
@@ -158,6 +183,7 @@
           <div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div>
           <div class="result-medal"><span id="result-medal-icon">♛</span></div>
           <span class="section-kicker" id="result-kicker">أحسنت يا فارس</span>
+          <span class="result-performance" id="result-performance" data-performance="rising">فارس صاعد</span>
           <h1 id="result-title">إنجاز رائع!</h1>
           <p id="result-subtitle">كل جولة تزيدك معرفة وخبرة.</p>
           <div class="result-score"><strong id="result-score">0</strong><small>نقطة</small></div>
