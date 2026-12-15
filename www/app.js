@@ -237,11 +237,15 @@ function seededRandom(seedText) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const MILLIONAIRE_PRIZES = Object.freeze([100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000]);
+const MILLIONAIRE_SAFE_STEPS = Object.freeze([4, 9]);
+
 function getQuestions(category = 'all', mode = 'classic', requestedLength = QUESTION_COUNT) {
   const pool = category === 'all' ? QUESTIONS : QUESTIONS.filter(question => question.category === category);
-  const count = mode === 'daily' ? QUESTION_COUNT : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : QUESTION_COUNT);
+  const count = mode === 'daily' ? QUESTION_COUNT : (mode === 'millionaire' ? 15 : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : QUESTION_COUNT));
   const random = mode === 'daily' ? seededRandom(localDateKey()) : Math.random;
-  return shuffle(pool, random).slice(0, count).map(question => {
+  const selected = mode === 'millionaire' ? shuffle(pool, random).slice(0, count).sort((a, b) => a.level - b.level) : shuffle(pool, random).slice(0, count);
+  return selected.map(question => {
     const options = question.a.map((text, index) => ({ text, correct: index === question.correct }));
     const randomized = shuffle(options, random);
     return { ...question, a: randomized.map(option => option.text), correct: randomized.findIndex(option => option.correct) };
@@ -446,12 +450,13 @@ function renderAchievementStrip() {
 function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   clearInterval(timerHandle);
   const dailyAlready = mode === 'daily' && state.dailyClaimed === localDateKey();
-  const selectedCount = mode === 'daily' ? QUESTION_COUNT : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : ([5, 10, 15].includes(Number(state.quizLength)) ? Number(state.quizLength) : QUESTION_COUNT));
+  const selectedCount = mode === 'daily' ? QUESTION_COUNT : mode === 'millionaire' ? 15 : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : ([5, 10, 15].includes(Number(state.quizLength)) ? Number(state.quizLength) : QUESTION_COUNT));
   const questions = getQuestions(category, mode, selectedCount);
   if (questions.length < selectedCount) { showToast('عدد الأسئلة في هذا المجال لا يكفي لهذا الطول من الجولة.'); return; }
   game = {
     category, mode: dailyAlready ? 'classic' : mode, questions, index: 0, score: 0, correct: 0, streak: 0,
-    answers: [], timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
+    answers: [], lifelines: { fifty: false, audience: false, switch: false }, millionairePrize: 0, safePrize: 0, finalPrize: 0, failed: false,
+    timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
     startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode, count: selectedCount }
   };
   document.body.dataset.playMode = game.mode;
@@ -460,6 +465,7 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
     : mode === 'speed'
       ? `سباق السرعة • ${selectedCount.toLocaleString('ar')} سؤالاً • 10 ثوانٍ`
       : `تحدّي فردي • ${selectedCount.toLocaleString('ar')} سؤالاً`;
+  if (mode === 'millionaire') $('#quiz-mode-label').textContent = 'التحدّي الذهبي • 15 سؤالاً';
   $('#quiz-category-title').textContent = categoryName(category);
   setScreen('quiz');
   renderQuestion();
@@ -467,7 +473,7 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
 function renderQuestion() {
   if (!game) return;
   const question = game.questions[game.index];
-  game.timeLeft = game.timeLimit || QUESTION_TIME;
+  game.timeLeft = game.mode === 'millionaire' ? 0 : (game.timeLimit || QUESTION_TIME);
   game.deadline = Date.now() + game.timeLeft * 1000;
   game.paused = false;
   game.submitted = false;
@@ -481,9 +487,13 @@ function renderQuestion() {
   $('#question-level').textContent = `مستوى ${level}`;
   $('#question-category').textContent = category?.name || '';
   $('#question-text').textContent = question.q;
-  $('#question-mode-tag').textContent = game.mode === "campaign" ? (game.campaignStage.stageIndex === 2 ? "اختبار النخبة" : "طور المغامرة") : game.mode === "speed" ? "سباق السرعة" : game.mode === "daily" ? "مهمة اليوم" : "تحدٍ فردي";
+  $('#question-mode-tag').textContent = game.mode === "campaign" ? (game.campaignStage.stageIndex === 2 ? "اختبار النخبة" : "طور المغامرة") : game.mode === "millionaire" ? "التحدّي الذهبي" : game.mode === "speed" ? "سباق السرعة" : game.mode === "daily" ? "مهمة اليوم" : "تحدٍ فردي";
   $('.question-stage').classList.toggle('boss-round', game.mode === "campaign" && game.campaignStage?.stageIndex === 2);
   renderBookmarkButton(question.id);
+  $('#millionaire-lifelines').hidden = game.mode !== "millionaire";
+  $('#audience-panel').hidden = true;
+  renderPrizeLadder();
+  renderMillionaireLifelines();
   $('#answers-grid').innerHTML = question.a.map((answer, index) => `<button class="answer-option" data-choice="${index}"><span class="answer-letter">${LETTERS[index]}</span><span class="answer-text">${escapeHTML(answer)}</span></button>`).join('');
   $('#campaign-powerups').hidden = game.mode !== "campaign";
   updateCampaignPowerups();
@@ -491,12 +501,84 @@ function renderQuestion() {
   $('#answer-feedback').classList.remove('is-wrong');
   $('#next-question').hidden = true;
   $('#timer-chip').classList.remove('urgent');
+  $('#timer-chip').hidden = game.mode === "millionaire";
   $('#timer-value').textContent = String(game.timeLeft);
   updateQuizTimerDial();
   renderQuizStreak();
   $('#streak-hint').textContent = game.streak >= 2 ? `سلسلة رائعة: ${game.streak} إجابات متتالية` : 'ابدأ سلسلة الإجابات الصحيحة';
   clearInterval(timerHandle);
-  timerHandle = setInterval(tickTimer, 200);
+  timerHandle = game.mode === "millionaire" ? null : setInterval(tickTimer, 200);
+}
+function renderPrizeLadder() {
+  const ladder = $('#prize-ladder');
+  if (!ladder || !game) return;
+  ladder.hidden = game.mode !== "millionaire";
+  if (game.mode !== "millionaire") return;
+  const list = $('#prize-ladder-steps');
+  if (!list) return;
+  const completedCurrent = game.submitted && game.answers[game.index]?.isCorrect;
+  $('#prize-ladder-status').textContent = "السؤال " + Math.min(15, game.index + 1).toLocaleString('ar') + " من 15 • " + game.correct.toLocaleString('ar') + " صحيحة";
+  list.innerHTML = MILLIONAIRE_PRIZES.map((prize, index) => {
+    const passed = index < game.index || (index === game.index && completedCurrent);
+    const current = index === game.index && !game.submitted;
+    const safe = MILLIONAIRE_SAFE_STEPS.includes(index);
+    const failed = game.failed && index === game.index;
+    return '<div class="prize-rung ' + (passed ? 'is-passed ' : '') + (current ? 'is-current ' : '') + (safe ? 'is-safe ' : '') + (failed ? 'is-failed' : '') + '"><span class="prize-rung-number">' + (index + 1).toLocaleString('ar') + '</span><strong>' + prize.toLocaleString('en-US') + '</strong>' + (safe ? '<i>أمان</i>' : '') + '</div>';
+  }).reverse().join('');
+}
+function renderMillionaireLifelines() {
+  const panel = $('#millionaire-lifelines');
+  if (!panel || !game) return;
+  panel.hidden = game.mode !== "millionaire";
+  const lifelines = game.lifelines || (game.lifelines = { fifty: false, audience: false, switch: false });
+  panel.querySelectorAll('[data-lifeline]').forEach(button => {
+    const used = Boolean(lifelines[button.dataset.lifeline]);
+    button.disabled = game.submitted || used;
+    button.classList.toggle('is-used', used);
+    button.setAttribute('aria-label', (button.querySelector('span')?.textContent || 'وسيلة مساعدة') + (used ? '، استُخدمت' : ''));
+  });
+}
+function useMillionaireLifeline(kind) {
+  if (!game || game.mode !== "millionaire" || game.submitted || game.paused) return;
+  const lifelines = game.lifelines || (game.lifelines = { fifty: false, audience: false, switch: false });
+  if (!['fifty', 'audience', 'switch'].includes(kind) || lifelines[kind]) return;
+  const question = game.questions[game.index];
+  if (kind === 'fifty') {
+    const wrong = [...document.querySelectorAll('.answer-option')].filter(button => Number(button.dataset.choice) !== question.correct && !button.hidden);
+    if (wrong.length < 2) return;
+    shuffle(wrong).slice(0, 2).forEach(button => { button.hidden = true; button.setAttribute('aria-hidden', 'true'); });
+    lifelines.fifty = true;
+    showToast('50:50 — حُذفت إجابتان غير صحيحتين.');
+  } else if (kind === 'audience') {
+    const correctShare = 48 + Math.floor(Math.random() * 31);
+    const wrongIndices = [0, 1, 2, 3].filter(index => index !== question.correct);
+    const weights = wrongIndices.map(() => .25 + Math.random());
+    const weightTotal = weights.reduce((sum, value) => sum + value, 0);
+    let distributed = 0;
+    const votes = [0, 0, 0, 0];
+    votes[question.correct] = correctShare;
+    wrongIndices.forEach((index, position) => {
+      const share = position === wrongIndices.length - 1 ? 100 - correctShare - distributed : Math.floor((100 - correctShare) * weights[position] / weightTotal);
+      votes[index] = share;
+      distributed += share;
+    });
+    $('#audience-bars').innerHTML = votes.map((value, index) => '<div class="audience-bar-row"><span>' + LETTERS[index] + '</span><div class="audience-bar-track"><i style="width:' + value + '%"></i></div><strong>' + value + '%</strong></div>').join('');
+    $('#audience-panel').hidden = false;
+    lifelines.audience = true;
+    showToast('ظهر تصويت افتراضي يساعدك على التفكير.');
+  } else if (kind === 'switch') {
+    let candidates = QUESTIONS.filter(item => (game.category === 'all' || item.category === game.category) && !game.questions.some(existing => existing.id === item.id));
+    if (!candidates.length) candidates = QUESTIONS.filter(item => game.category === 'all' || item.category === game.category);
+    const replacement = shuffle(candidates)[0];
+    if (!replacement) { showToast('لا يوجد سؤال بديل متاح الآن.'); return; }
+    const randomized = shuffle(replacement.a.map((text, index) => ({ text, correct: index === replacement.correct })));
+    game.questions[game.index] = { ...replacement, a: randomized.map(item => item.text), correct: randomized.findIndex(item => item.correct) };
+    lifelines.switch = true;
+    renderQuestion();
+    showToast('تم استبدال السؤال بسؤال جديد.');
+    return;
+  }
+  renderMillionaireLifelines();
 }
 function updateQuizTimerDial() {
   const chip = $('#timer-chip');
@@ -588,6 +670,16 @@ function answerQuestion(choice, timedOut = false) {
     hapticFeedback('warning');
   }
   game.answers.push({ questionId: question.id, choice, correct: question.correct, isCorrect, points, timedOut });
+  if (game.mode === "millionaire") {
+    if (isCorrect) {
+      game.millionairePrize = MILLIONAIRE_PRIZES[game.index] || game.millionairePrize;
+      if (MILLIONAIRE_SAFE_STEPS.includes(game.index)) game.safePrize = game.millionairePrize;
+    } else {
+      game.failed = true;
+      game.finalPrize = game.safePrize || 0;
+    }
+    renderPrizeLadder();
+  }
   renderQuizStreak();
   $$('.answer-option').forEach((button, index) => {
     button.disabled = true;
@@ -604,12 +696,13 @@ function answerQuestion(choice, timedOut = false) {
   $('#quiz-score').textContent = `${game.score.toLocaleString('ar')} نقطة`;
   $('#streak-hint').textContent = game.streak >= 2 ? `أحسنت! ${game.streak} إجابات صحيحة متتالية` : 'ثبّت المعلومة وتابع التحدّي';
   $('#next-question').hidden = false;
-  $('#next-question').textContent = game.index === game.questions.length - 1 ? 'عرض النتيجة' : 'السؤال التالي';
+  $('#next-question').textContent = game.mode === "millionaire" && game.failed ? "استلام الجائزة" : game.index === game.questions.length - 1 ? "عرض النتيجة" : "السؤال التالي";
   $('#timer-chip').classList.remove('urgent');
   updateCampaignPowerups();
 }
 function nextQuestion() {
   if (!game || !game.submitted) return;
+  if (game.mode === "millionaire" && game.failed) { finishQuiz(); return; }
   if (game.index < game.questions.length - 1) {
     game.index += 1;
     renderQuestion();
@@ -620,7 +713,9 @@ function nextQuestion() {
 function finishQuiz() {
   if (!game) return;
   clearInterval(timerHandle);
-  const total = game.questions.length;
+  const total = game.mode === "millionaire" ? game.index + 1 : game.questions.length;
+  const playedQuestions = game.questions.slice(0, total);
+  if (game.mode === "millionaire") game.finalPrize = game.correct === 15 && total === 15 ? 1000000 : (game.safePrize || 0);
   const accuracy = Math.round(game.correct / total * 100);
   const dailyBonus = game.mode === 'daily' && game.awardedDaily ? 100 : 0;
   let campaignResult = null;
@@ -658,7 +753,7 @@ function finishQuiz() {
   state.xp += xpGain;
   state.bestScore = Math.max(state.bestScore, game.score);
   if (game.mode === 'daily' && game.awardedDaily) state.dailyClaimed = today;
-  game.questions.forEach((question, index) => {
+  playedQuestions.forEach((question, index) => {
     const answer = game.answers[index];
     if (!answer || answer.isCorrect) return;
     const selectedAnswer = answer.choice >= 0 ? question.a[answer.choice] : 'انتهى الوقت دون إجابة';
@@ -707,6 +802,19 @@ function finishQuiz() {
     $("#result-message").textContent = game.mode==="daily" && game.awardedDaily ? "حصلت على مكافأة مهمة اليوم. نراك غداً!" : accuracy>=70 ? "ممتاز! واصل التعلّم ولا تتوقف عن اكتشاف الجديد." : "راجع الشروحات، فالمعرفة تزداد بالمراجعة والممارسة.";
     $("#result-continue").hidden = true;
   }
+  if (game.mode === "millionaire") {
+    const topPrize = game.finalPrize === 1000000;
+    $("#result-kicker").textContent = "التحدّي الذهبي • الاستوديو الرئيسي";
+    $("#result-title").textContent = topPrize ? "بلغت القمّة!" : game.finalPrize > 0 ? "حافظت على جائزة الأمان!" : "انتهت الجولة، والمحاولة القادمة أقوى!";
+    $("#result-subtitle").textContent = topPrize ? "أجبت عن الأسئلة الخمسة عشر ووصلت إلى الجائزة الكبرى." : "توقفت عند السؤال " + total.toLocaleString('ar') + " من 15. راجع إجابتك وحاول مجدداً.";
+    $("#result-medal-icon").textContent = topPrize ? "♛" : game.finalPrize > 0 ? "★" : "✦";
+    $("#result-message").textContent = topPrize ? "إنجاز استثنائي! لقد أكملت سلّم التحدّي كاملاً." : game.finalPrize > 0 ? "نقطة الأمان حفظت لك هذه الجائزة الافتراضية." : "اجتز السؤال الخامس لفتح أول نقطة أمان، ثم السؤال العاشر لرفعها.";
+    $("#millionaire-result").hidden = false;
+    $("#millionaire-result-value").textContent = game.finalPrize.toLocaleString('en-US');
+    $("#millionaire-result-note").textContent = topPrize ? "الجائزة الكبرى • 15 من 15" : game.finalPrize > 0 ? "آخر نقطة أمان تم بلوغها" : "لم تصل إلى نقطة الأمان الأولى بعد";
+  } else {
+    $("#millionaire-result").hidden = true;
+  }
   const performance = accuracy >= 90
     ? { key: 'legend', label: 'أسطورة الميدان' }
     : accuracy >= 70
@@ -725,7 +833,7 @@ function finishQuiz() {
   $('#result-accuracy').textContent = `${accuracy}%`;
   $('#result-xp').textContent = `+${xpGain}`;
   $('#review-count').textContent = `${total} أسئلة`;
-  $('#review-list').innerHTML = game.questions.map((question, index) => {
+  $('#review-list').innerHTML = playedQuestions.map((question, index) => {
     const answer = game.answers[index];
     return `<article class="review-item"><span class="review-status ${answer?.isCorrect ? '' : 'bad'}">${answer?.isCorrect ? '✓' : '×'}</span><div><strong>${escapeHTML(question.q)}</strong><small>الإجابة الصحيحة: ${escapeHTML(question.a[question.correct])}</small></div><span class="review-result ${answer?.isCorrect ? '' : 'bad'}">${answer?.isCorrect ? `+${answer.points}` : 'لم تُصب'}</span></article>`;
   }).join('');
@@ -736,14 +844,14 @@ function finishQuiz() {
   if (game.mode !== "campaign") game.lastConfig = { category: game.category, mode: game.mode };
 }
 function pauseQuizTimer() {
-  if (!game || game.submitted || game.paused) return;
+  if (!game || game.mode === "millionaire" || game.submitted || game.paused) return;
   game.timeLeft = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
   clearInterval(timerHandle);
   timerHandle = null;
   game.paused = true;
 }
 function resumeQuizTimer() {
-  if (!game || game.submitted || !game.paused || !$('#modal-backdrop').hidden) return;
+  if (!game || game.mode === "millionaire" || game.submitted || !game.paused || !$('#modal-backdrop').hidden) return;
   game.deadline = Date.now() + Math.max(0, game.timeLeft) * 1000;
   game.paused = false;
   clearInterval(timerHandle);
@@ -1370,6 +1478,8 @@ document.addEventListener('click', event => {
   if (categoryButton) { startQuiz(categoryButton.dataset.category, 'classic'); return; }
   const choiceButton = event.target.closest('[data-choice]');
   if (choiceButton) { answerQuestion(Number(choiceButton.dataset.choice)); return; }
+  const lifelineButton = event.target.closest('[data-lifeline]');
+  if (lifelineButton) { useMillionaireLifeline(lifelineButton.dataset.lifeline || ''); return; }
   const roomChoice = event.target.closest('[data-room-choice]');
   if (roomChoice) { submitRoomAnswer(Number(roomChoice.dataset.roomChoice)); return; }
   const actionButton = event.target.closest('[data-action]');
@@ -1392,6 +1502,7 @@ document.addEventListener('click', event => {
     case 'resume-quiz': closeModal(); break;
     case 'rooms': setScreen('rooms'); break;
     case 'start-mixed': startQuiz('all', 'classic'); break;
+    case 'millionaire': startQuiz('all', 'millionaire', 15); break;
     case 'quiz-length': setQuizLength(actionButton.dataset.length); break;
     case 'daily': startQuiz('all', 'daily'); break;
     case 'speed': startQuiz('all', 'speed'); break;

@@ -17,13 +17,13 @@
   <link rel="stylesheet" href="app-pages.css">
   <link rel="stylesheet" href="modern-ui.css">
 </head>
-<body class="arena-v18">
+<body class="arena-v19">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <header class="topbar">
       <button class="brand" data-action="home" aria-label="الرئيسية">
         <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 40 12v18L24 45 8 30V12L24 3Z"/><path d="M24 9 34 15v12L24 39 14 27V15l10-6Z"/><path d="M24 15v18M15 20h18M18 31l12-14"/></svg></span>
-        <span class="brand-copy"><strong>فرسان المعرفة</strong><small>تعلّم • نافس • ارتقِ</small></span><span class="version-chip">V1</span>
+        <span class="brand-copy"><strong>فرسان المعرفة</strong><small>مسابقة المعرفة الكبرى</small></span><span class="version-chip">V1</span>
       </button>
       <div class="top-actions">
         <div class="coin-wallet" aria-label="رصيد العملات"><span aria-hidden="true">◈</span><strong id="wallet-coins">0</strong></div>
@@ -37,13 +37,13 @@
         <section class="home-hero">
           <div class="home-hero-main">
             <div class="home-identity">
-              <span class="home-eyebrow">ساحة الفرسان • موسم المعرفة</span>
+              <span class="home-eyebrow">الاستوديو الرئيسي • موسم المعرفة</span>
               <h1 id="welcome-title">مرحباً بعودتك، <span id="welcome-name">أيها الفارس</span></h1>
-              <p>كل إجابة ترفع رتبتك. أكمل رحلتك وافتح الميادين واحداً تلو الآخر.</p>
+              <p>15 سؤالاً تفصلك عن قمة التحدّي. فكّر بهدوء، استخدم وسائل النجدة، واصعد سلّم الجوائز.</p>
               <div class="home-rank-line"><span class="rank-gem">♛</span><strong id="level-title">الفارس المبتدئ</strong><span class="rank-divider"></span><small>المستوى <b id="level-number">01</b></small></div>
               <div class="home-hero-actions">
-                <button class="home-primary-action" type="button" data-action="play-hub">ابدأ اللعب <span>←</span></button>
-                <button class="home-secondary-action" type="button" data-action="rooms"><span>⚔</span> معركة الفرق</button>
+                <button class="home-primary-action" type="button" data-action="millionaire">ابدأ التحدّي الذهبي <span>←</span></button>
+                <button class="home-secondary-action" type="button" data-action="rooms"><span>⚔</span> تحدّي الفرق</button>
               </div>
             </div>
             <div class="home-crest" aria-hidden="true"><div class="crest-ring"></div><div class="crest-shield"><span>♜</span><small>فارس<br>المعرفة</small></div></div>
@@ -75,12 +75,12 @@
 
         <section class="home-arena-launch" aria-labelledby="home-arena-title">
           <div class="home-arena-launch-head">
-            <div><span class="section-kicker">اختر ساحة المواجهة</span><h2 id="home-arena-title">ماذا ستلعب الآن؟</h2><p>ابدأ تحدّيك بنقرة واحدة.</p></div>
+            <div><span class="section-kicker">البثّ الرئيسي للمسابقة</span><h2 id="home-arena-title">اختر مسابقتك</h2><p>من السلّم الذهبي إلى المواجهة الجماعية.</p></div>
             <span class="home-arena-live"><i></i> الميدان مفتوح</span>
           </div>
           <div class="home-arena-tiles">
-            <button class="home-arena-tile tile-classic" type="button" data-action="start-mixed">
-              <span class="home-arena-icon">♜</span><span class="home-arena-copy"><strong>التحدّي الفردي</strong><small>10 أسئلة • 20 ثانية</small></span><span class="home-arena-arrow">←</span>
+            <button class="home-arena-tile tile-classic tile-gold-show" type="button" data-action="millionaire">
+              <span class="home-arena-icon">♛</span><span class="home-arena-copy"><strong>التحدّي الذهبي</strong><small>15 سؤالاً • الجائزة الكبرى</small></span><span class="home-arena-arrow">←</span>
             </button>
             <button class="home-arena-tile tile-speed" type="button" data-action="speed">
               <span class="home-arena-icon">ϟ</span><span class="home-arena-copy"><strong>سباق السرعة</strong><small>اختبر سرعة بديهتك</small></span><span class="home-arena-arrow">←</span>
@@ -113,8 +113,8 @@
       </section>
 
       <section class="screen" id="screen-play" aria-labelledby="play-page-title">
-  <div class="page-heading play-page-heading"><div class="page-heading-mark">✦</div><div><span class="section-kicker">اختر مغامرتك التالية</span><h1 id="play-page-title">ساحة اللعب</h1><p>جولات متنوعة، مجالات معرفية، وتحديات تناسب وقتك.</p></div></div>
-  <section class="play-hero"><div class="play-hero-copy"><span class="play-hero-kicker">ابدأ من هنا</span><h2>جولة في كل المعارف</h2><p>اختبر ثقافتك في جولة تجمع أسئلة من جميع المجالات.</p><button class="btn btn-gold" type="button" data-action="start-mixed">ابدأ جولة شاملة <span>←</span></button></div><div class="play-hero-art" aria-hidden="true"><span class="play-art-orbit orbit-one"></span><span class="play-art-orbit orbit-two"></span><span class="play-art-symbol">♜</span><small>KNOWLEDGE<br>ARENA</small></div></section>
+  <div class="page-heading play-page-heading"><div class="page-heading-mark">♛</div><div><span class="section-kicker">الاستوديو مفتوح</span><h1 id="play-page-title">مسابقات فرسان المعرفة</h1><p>اختر تحدّياً فردياً أو افتح أبواب المعرفة الإسلامية.</p></div></div>
+  <section class="play-hero"><div class="play-hero-copy"><span class="play-hero-kicker">الاختبار الرئيسي • 15 سؤالاً</span><h2>هل تبلغ قمة المعرفة؟</h2><p>أسئلة متصاعدة الصعوبة، ثلاث وسائل مساعدة، ونقطتا أمان قبل الجائزة الكبرى.</p><button class="btn btn-gold" type="button" data-action="millionaire">ادخل الاستوديو <span>←</span></button></div><div class="play-hero-art" aria-hidden="true"><span class="play-art-orbit orbit-one"></span><span class="play-art-orbit orbit-two"></span><span class="play-art-symbol">♜</span><small>KNOWLEDGE<br>ARENA</small></div></section>
   <section class="play-quick-links" aria-label="أقسام اللعب"><button class="play-quick-link" data-action="campaign"><span class="quick-link-icon">♛</span><span><strong>رحلة المراحل</strong><small>12 مرحلة • 4 ميادين</small></span><b>←</b></button><button class="play-quick-link" data-action="review"><span class="quick-link-icon quick-review">✧</span><span><strong>دفتر المراجعة</strong><small>ثبّت معلوماتك السابقة</small></span><b>←</b></button></section>
   <section class="mode-section" aria-labelledby="modes-title">
           <div class="section-heading"><div><span class="section-kicker">بدّل طريقة المنافسة</span><h2 id="modes-title">أنماط التحدّي</h2></div></div>
@@ -172,7 +172,14 @@
       <section class="screen" id="screen-quiz" aria-label="شاشة المسابقة">
         <div class="quiz-topline"><button class="icon-button back-button" data-action="quit-quiz" aria-label="العودة">→</button><div class="quiz-top-title"><span class="section-kicker" id="quiz-mode-label">تحدّي فردي</span><strong id="quiz-category-title">ميدان المعرفة</strong></div><div class="timer-chip" id="timer-chip" role="timer" aria-label="الوقت المتبقي 20 ثانية" style="--timer-progress:360deg"><span class="timer-dot"></span><strong id="timer-value">20</strong><small>ث</small></div></div>
         <div class="quiz-progress-wrap"><div class="quiz-progress-meta"><span id="question-counter">السؤال 1 من 10</span><span id="quiz-score">0 نقطة</span></div><div class="quiz-progress" role="progressbar" aria-label="تقدّم المسابقة" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="quiz-progress-fill"></span></div></div>
-        <div class="question-stage">
+        <div class="studio-play-layout">
+          <aside class="prize-ladder" id="prize-ladder" aria-label="سلّم الجوائز" hidden>
+            <div class="prize-ladder-heading"><span class="section-kicker">طريق القمة</span><strong>سلّم الجوائز</strong><small id="prize-ladder-status">السؤال 1 من 15</small></div>
+            <div class="prize-ladder-steps" id="prize-ladder-steps"></div>
+            <div class="prize-ladder-guarantee"><span>نقطتا الأمان</span><strong>1,000 • 32,000</strong></div>
+            <small class="prize-ladder-note">جوائز افتراضية داخل اللعبة</small>
+          </aside>
+          <div class="question-stage">
           <div class="question-kicker"><span class="question-diamond">✦</span><span id="question-level">مستوى سهل</span><span class="question-separator">•</span><span id="question-category">القرآن الكريم</span></div>
           <div class="question-action-row"><button class="question-bookmark" id="bookmark-question" type="button" data-action="toggle-bookmark" aria-pressed="false" aria-label="احفظ السؤال للعودة إليه لاحقاً"><span aria-hidden="true">☆</span><span>احفظ السؤال</span></button><div class="question-action-meta"><span class="quiz-combo" id="quiz-combo" hidden><span aria-hidden="true">ϟ</span><strong id="quiz-combo-count">2</strong><small>تتابع</small></span><span class="question-mode-tag" id="question-mode-tag">تحدي فردي</span></div></div>
           <div class="campaign-powerups" id="campaign-powerups" hidden>
@@ -182,11 +189,25 @@
               <button type="button" class="powerup-button" id="powerup-time" data-action="powerup-time"><span class="powerup-symbol">+10</span><span class="powerup-copy"><strong>وقت إضافي</strong><small id="powerup-time-cost">10 ◈</small></span></button>
             </div>
           </div>
+
+          <section class="million-lifelines" id="millionaire-lifelines" aria-label="وسائل المساعدة" hidden>
+            <div class="lifeline-heading"><strong>وسائل النجدة</strong><small>استخدم كل وسيلة مرة واحدة</small></div>
+            <div class="lifeline-actions">
+              <button class="lifeline-button" type="button" data-lifeline="fifty"><b>½</b><span>50 : 50</span></button>
+              <button class="lifeline-button" type="button" data-lifeline="audience"><b>◉</b><span>الجمهور</span></button>
+              <button class="lifeline-button" type="button" data-lifeline="switch"><b>↻</b><span>تبديل السؤال</span></button>
+            </div>
+          </section>
+          <section class="audience-panel" id="audience-panel" aria-live="polite" hidden>
+            <div class="audience-panel-heading"><strong>رأي الجمهور</strong><small>تصويت محاكاة داخل اللعبة، وليس تصويتاً مباشراً</small></div>
+            <div id="audience-bars" class="audience-bars"></div>
+          </section>
           <h1 class="question-title" id="question-text">ما عدد سور القرآن الكريم؟</h1>
           <p class="question-hint">اختر الإجابة الصحيحة من الخيارات التالية</p>
           <div class="answers-grid" id="answers-grid"></div>
           <div class="answer-feedback" id="answer-feedback" role="status" aria-live="polite" aria-atomic="true" hidden><div class="feedback-icon" id="feedback-icon">✓</div><div class="feedback-copy"><strong id="feedback-title">إجابة صحيحة!</strong><p id="feedback-explanation"></p><small id="feedback-reference"></small></div></div>
           <button class="btn btn-gold btn-next" id="next-question" hidden>السؤال التالي <span>←</span></button>
+        </div>
         </div>
         <div class="quiz-footer"><span>✧ المعرفة قوة، والتعلّم رحلة</span><span id="streak-hint">ابدأ سلسلة الإجابات الصحيحة</span></div>
       </section>
@@ -200,6 +221,7 @@
           <h1 id="result-title">إنجاز رائع!</h1>
           <p id="result-subtitle">كل جولة تزيدك معرفة وخبرة.</p>
           <div class="result-score"><strong id="result-score">0</strong><small>نقطة</small></div>
+          <div class="millionaire-result" id="millionaire-result" hidden><span>جائزتك الافتراضية</span><strong id="millionaire-result-value">0</strong><small id="millionaire-result-note">حصيلتك في سلّم التحدّي</small></div>
           <div class="result-stats"><div><strong id="result-correct">0/10</strong><small>إجابات صحيحة</small></div><div><strong id="result-accuracy">0%</strong><small>نسبة الدقة</small></div><div><strong id="result-xp">+0</strong><small>خبرة مكتسبة</small></div></div>
           <div class="result-message" id="result-message">واصل التعلّم، فكل إجابة نافعة مكسب.</div>
           <div class="result-actions"><button class="btn btn-gold" data-action="retry" id="result-retry">أعد المحاولة <span>↻</span></button><button class="btn btn-outline" data-action="continue-campaign" id="result-continue" hidden>المرحلة التالية <span>←</span></button><button class="btn btn-ghost" data-action="home">الرئيسية</button><button class="btn btn-outline share-result-btn" data-action="share-result">مشاركة النتيجة <span>↗</span></button></div>
