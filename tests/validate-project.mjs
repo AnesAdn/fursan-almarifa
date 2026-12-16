@@ -287,14 +287,20 @@ assert.ok(arenaGameCss.includes('.game-lobby-home'));
 assert.ok(arenaGameCss.includes('.duel-arena'));
 assert.ok(arenaGameCss.includes('.result-duel'));
 
-assert.match(workflow, /configure-gradle-mirrors\\.mjs android/);
-assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/public/);
-assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/google/);
-assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/gradle-plugin/);
+assert.ok(workflow.includes('configure-gradle-mirrors.mjs android'));
+assert.ok(gradleMirrorScript.includes("maven.aliyun.com/repository/public/"));
+assert.ok(gradleMirrorScript.includes("maven.aliyun.com/repository/google/"));
+assert.ok(gradleMirrorScript.includes("maven.aliyun.com/repository/gradle-plugin/"));
 
-const mirrorFixture = 'buildscript {\\n  repositories {\\n    mavenCentral()\\n  }\\n}';
+const mirrorFixture = [
+  'buildscript {',
+  '  repositories {',
+  '    mavenCentral()',
+  '  }',
+  '}'
+].join('\\n');
 const mirrorPatch = patchGradleRepositories(mirrorFixture);
 assert.equal(mirrorPatch.blocks, 1, 'Maven mirror must patch a Gradle repository block');
-assert.match(mirrorPatch.content, /maven\\.aliyun\\.com\\/repository\\/public/);
-assert.match(mirrorPatch.content, /maven\\.aliyun\\.com\\/repository\\/google/);
+assert.ok(mirrorPatch.content.includes('maven.aliyun.com/repository/public/'));
+assert.ok(mirrorPatch.content.includes('maven.aliyun.com/repository/google/'));
 assert.equal(patchGradleRepositories(mirrorPatch.content).blocks, 0, 'mirror patch must be idempotent');
