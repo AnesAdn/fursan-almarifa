@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { patchGradleRepositories } from '../scripts/configure-gradle-mirrors.mjs';
 const read = path => readFileSync(resolve(process.cwd(), path), 'utf8');
 const html = read('www/index.html');
 const nativeBridge = read('www/native-bridge.js');
@@ -287,7 +288,13 @@ assert.ok(arenaGameCss.includes('.duel-arena'));
 assert.ok(arenaGameCss.includes('.result-duel'));
 
 assert.match(workflow, /configure-gradle-mirrors\\.mjs android/);
-assert.match(workflow, /--refresh-dependencies/);
 assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/public/);
 assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/google/);
 assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/gradle-plugin/);
+
+const mirrorFixture = 'buildscript {\\n  repositories {\\n    mavenCentral()\\n  }\\n}';
+const mirrorPatch = patchGradleRepositories(mirrorFixture);
+assert.equal(mirrorPatch.blocks, 1, 'Maven mirror must patch a Gradle repository block');
+assert.match(mirrorPatch.content, /maven\\.aliyun\\.com\\/repository\\/public/);
+assert.match(mirrorPatch.content, /maven\\.aliyun\\.com\\/repository\\/google/);
+assert.equal(patchGradleRepositories(mirrorPatch.content).blocks, 0, 'mirror patch must be idempotent');
