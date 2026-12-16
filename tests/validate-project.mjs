@@ -298,7 +298,7 @@ const mirrorFixture = [
   '    mavenCentral()',
   '  }',
   '}'
-].join('\\n');
+].join(String.fromCharCode(10));
 const mirrorPatch = patchGradleRepositories(mirrorFixture);
 assert.equal(mirrorPatch.blocks, 1, 'Maven mirror must patch a Gradle repository block');
 assert.ok(mirrorPatch.content.includes('maven.aliyun.com/repository/public/'));
