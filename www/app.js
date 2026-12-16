@@ -280,6 +280,7 @@ function renderHome() {
   const intoLevel = state.xp % 500;
   const visibleStreak = (state.lastPlayed === localDateKey() || state.lastPlayed === yesterdayKey()) ? state.streak : 0;
   $('#welcome-name').textContent = state.name;
+  $('#home-player-avatar').textContent = [...state.name][0] || 'ف';
   $('#top-name').textContent = state.name;
   $('#stat-xp').textContent = state.xp.toLocaleString('ar');
   updateCoinWallet();
