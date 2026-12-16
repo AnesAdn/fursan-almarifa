@@ -2,7 +2,6 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const root = process.argv[2] || 'android';
 const mirrors = [
   "maven { url 'https://maven.aliyun.com/repository/public/' }",
   "maven { url 'https://maven.aliyun.com/repository/google/' }",
@@ -33,22 +32,32 @@ function gradleFiles(directory) {
 }
 
 function configureMirrors() {
-  if (!existsSync(root)) throw new Error('Android Gradle project not found: ' + root);
+  const roots = process.argv.slice(2);
+  if (!roots.length) roots.push('android', 'node_modules/@capacitor');
+  const uniqueRoots = [...new Set(roots)];
+  for (const directory of uniqueRoots) {
+    if (!existsSync(directory)) throw new Error('Gradle source directory not found: ' + directory);
+  }
+
   let patchedFiles = 0;
   let patchedBlocks = 0;
-  for (const file of gradleFiles(root)) {
-    const original = readFileSync(file, 'utf8');
-    const result = patchGradleRepositories(original);
-    if (result.blocks > 0) {
-      writeFileSync(file, result.content, 'utf8');
-      patchedFiles += 1;
-      patchedBlocks += result.blocks;
+  let scannedFiles = 0;
+  for (const root of uniqueRoots) {
+    for (const file of gradleFiles(root)) {
+      scannedFiles += 1;
+      const original = readFileSync(file, 'utf8');
+      const result = patchGradleRepositories(original);
+      if (result.blocks > 0) {
+        writeFileSync(file, result.content, 'utf8');
+        patchedFiles += 1;
+        patchedBlocks += result.blocks;
+      }
     }
   }
-  if (!patchedFiles || !patchedBlocks) {
-    throw new Error('No Gradle repository blocks found. Refusing to build without the Maven mirror configuration.');
+  if (!scannedFiles || !patchedFiles || !patchedBlocks) {
+    throw new Error('No Gradle repository blocks found across Android project and native Capacitor modules. Refusing to build without Maven mirror configuration.');
   }
-  console.log('Configured Aliyun public, Google and Gradle Plugin mirrors in ' + patchedFiles + ' Gradle files (' + patchedBlocks + ' repository blocks).');
+  console.log('Configured Aliyun public, Google and Gradle Plugin mirrors in ' + patchedFiles + ' Gradle files (' + patchedBlocks + ' repository blocks), scanning ' + scannedFiles + ' files across: ' + uniqueRoots.join(', ') + '.');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

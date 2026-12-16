@@ -289,7 +289,7 @@ assert.ok(arenaGameCss.includes('.game-lobby-home'));
 assert.ok(arenaGameCss.includes('.duel-arena'));
 assert.ok(arenaGameCss.includes('.result-duel'));
 
-assert.ok(workflow.includes('configure-gradle-mirrors.mjs android'));
+assert.ok(workflow.includes('configure-gradle-mirrors.mjs android node_modules/@capacitor'));
 assert.ok(gradleMirrorScript.includes("maven.aliyun.com/repository/public/"));
 assert.ok(gradleMirrorScript.includes("maven.aliyun.com/repository/google/"));
 assert.ok(gradleMirrorScript.includes("maven.aliyun.com/repository/gradle-plugin/"));

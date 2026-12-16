@@ -52,7 +52,7 @@ jobs:
         run: npx cap sync android
 
       - name: Configure Maven mirrors
-        run: node scripts/configure-gradle-mirrors.mjs android
+        run: node scripts/configure-gradle-mirrors.mjs android node_modules/@capacitor
 
       - name: Build debug APK
         run: |
