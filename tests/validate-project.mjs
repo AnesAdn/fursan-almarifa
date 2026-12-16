@@ -30,6 +30,10 @@ const gradleMirrorScript = read('scripts/configure-gradle-mirrors.mjs');
 
 assert.match(html, /<html lang="ar" dir="rtl">/);
 assert.match(html, /href="mobile\.css"/);
+assert.match(html, /href="arena-rebuild\.css"/);
+assert.match(arenaRebuildCss, /Fursan Arena 1\.15/);
+assert.match(arenaRebuildCss, /@media\(max-width:700px\)/);
+assert.match(serviceWorker, /arena-rebuild\.css/);
 assert.match(mobile, /safe-area-inset-bottom/);
 assert.match(mobile, /max-width: 380px/);
 assert.match(serviceWorker, /mobile\.css/);
