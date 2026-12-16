@@ -231,7 +231,7 @@ assert.ok(js.includes('getStageStars(game.correct, total)'));
 assert.ok(js.includes('state.campaign[key]'));
 assert.ok(progression.includes('export function isStageUnlocked'));
 
-assert.match(html, /class="quiz-length-panel"/);
+assert.match(html, /class="[^"]*\bquiz-length-panel\b/);
 assert.match(html, /id="quiz-length-options"/);
 assert.match(html, /data-action="quiz-length" data-length="5"/);
 assert.match(html, /data-action="quiz-length" data-length="10"/);
@@ -348,7 +348,7 @@ assert.match(html, /href="arena-world\.css"/);
 assert.match(html, /class="[^"]*\bworld-hero\b/);
 assert.match(html, /class="[^"]*\bworld-mode-grid\b/);
 assert.ok(html.includes('class="world-knight-art"'));
-assert.ok(html.includes('class="world-play-feature"'));
+assert.match(html, /class="[^"]*\bworld-play-feature\b/);
 assert.ok(html.includes('class="world-trophy-road"'));
 assert.ok(arenaWorldCss.includes('FURSAN 1.14.0') || arenaWorldCss.includes('WORLD ARENA'));
 assert.ok(arenaWorldCss.includes('body[data-screen="quiz"]'));
