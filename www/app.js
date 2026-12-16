@@ -398,7 +398,10 @@ function renderHome() {
     $('#home-daily-button-label').textContent = dailyDone ? 'تدرّب مرة أخرى' : 'ابدأ مهمة اليوم';
     homeDailyButton.setAttribute('aria-label', dailyDone ? 'ابدأ تدريباً إضافياً' : 'ابدأ مهمة اليوم');
   }
-  if (dailyButton) {\n    const dailyLabel = $('#home-daily-button-label');\n    if (dailyLabel) dailyLabel.textContent = dailyDone ? 'تدرّب مرة أخرى' : 'ابدأ المهمة';\n  }
+  if (dailyButton) {
+    const dailyLabel = $('#home-daily-button-label');
+    if (dailyLabel) dailyLabel.textContent = dailyDone ? 'تدرّب مرة أخرى' : 'ابدأ المهمة';
+  }
   $$('.category-card[data-category]').forEach(card => {
     const count = QUESTIONS.filter(question => question.category === card.dataset.category).length;
     const label = $('.category-count', card);
