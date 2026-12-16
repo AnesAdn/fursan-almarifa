@@ -281,7 +281,7 @@ assert.match(showUi, /\.broadcast-stage/);
 assert.match(showUi, /\.championship-grid/);
 assert.match(showUi, /\.question-prompt-frame/);
 assert.match(showUi, /prefers-reduced-motion/);
-assert.ok(html.includes('class="arena-v21 arena-v22"'));
+assert.ok(html.includes('class="arena-v25 arena-rebuild"'));
 assert.match(html, /class="[^"]*\bgame-lobby-home\b/);
 assert.ok(html.includes('id="duel-arena"'));
 assert.ok(html.includes('id="duel-rival-score"'));
@@ -314,7 +314,7 @@ assert.ok(mirrorPatch.content.includes('maven.aliyun.com/repository/public/'));
 assert.ok(mirrorPatch.content.includes('maven.aliyun.com/repository/google/'));
 assert.equal(patchGradleRepositories(mirrorPatch.content).blocks, 0, 'mirror patch must be idempotent');
 
-assert.ok(html.includes('class="arena-v21 arena-v22"'));
+assert.ok(html.includes('class="arena-v25 arena-rebuild"'));
 assert.ok(html.includes('id="match-intro"'));
 assert.ok(html.includes('data-action="skip-match-intro"'));
 assert.ok(html.includes('id="showdown-banner"'));
