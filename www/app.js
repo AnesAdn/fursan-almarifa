@@ -8,6 +8,11 @@ const QUESTION_COUNT = 10;
 const QUESTION_TIME = 20;
 const ROOM_QUESTION_TIME = 20;
 const SPEED_QUESTION_TIME = 10;
+const RIVAL_ROSTER = Object.freeze([
+  Object.freeze({ name: 'النمر الذهبي', icon: '🐯', title: 'خصم شرس' }),
+  Object.freeze({ name: 'الصقر السريع', icon: '🦅', title: 'خصم سريع' }),
+  Object.freeze({ name: 'فارس الظل', icon: '♞', title: 'خصم ذكي' })
+]);
 const ROOM_TEAM_IDS = Object.freeze(['falcons', 'tigers']);
 const ROOM_TEAM_META = Object.freeze({
   falcons: Object.freeze({ id: 'falcons', name: 'الصقور', mascot: '🦅', slogan: 'سرعة • تركيز • حسم' }),
@@ -280,6 +285,9 @@ function renderHome() {
   const intoLevel = state.xp % 500;
   const visibleStreak = (state.lastPlayed === localDateKey() || state.lastPlayed === yesterdayKey()) ? state.streak : 0;
   $('#welcome-name').textContent = state.name;
+  $('#lobby-player-name').textContent = state.name;
+  $('#lobby-avatar').textContent = [...state.name][0] || 'ف';
+  $('#lobby-player-level').textContent = 'LV.' + String(level).padStart(2, '0');
   $('#home-player-avatar').textContent = [...state.name][0] || 'ف';
   $('#top-name').textContent = state.name;
   $('#stat-xp').textContent = state.xp.toLocaleString('ar');
@@ -454,8 +462,10 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   const selectedCount = mode === 'daily' ? QUESTION_COUNT : mode === 'millionaire' ? 15 : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : ([5, 10, 15].includes(Number(state.quizLength)) ? Number(state.quizLength) : QUESTION_COUNT));
   const questions = getQuestions(category, mode, selectedCount);
   if (questions.length < selectedCount) { showToast('عدد الأسئلة في هذا المجال لا يكفي لهذا الطول من الجولة.'); return; }
+  const rival = mode === 'millionaire' ? null : RIVAL_ROSTER[randomInt(RIVAL_ROSTER.length)];
   game = {
     category, mode: dailyAlready ? 'classic' : mode, questions, index: 0, score: 0, correct: 0, streak: 0,
+    rival, rivalEnabled: Boolean(rival), rivalScore: 0, rivalCorrect: 0, rivalStreak: 0, rivalAnswers: [],
     answers: [], selectedChoice: null, lifelines: { fifty: false, audience: false, switch: false }, millionairePrize: 0, safePrize: 0, finalPrize: 0, failed: false,
     timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
     startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode, count: selectedCount }
@@ -511,6 +521,7 @@ function renderQuestion() {
   $('#timer-value').textContent = String(game.timeLeft);
   updateQuizTimerDial();
   renderQuizStreak();
+  updateDuelArena();
   $('#streak-hint').textContent = game.streak >= 2 ? `سلسلة رائعة: ${game.streak} إجابات متتالية` : 'ابدأ سلسلة الإجابات الصحيحة';
   clearInterval(timerHandle);
   timerHandle = game.mode === "millionaire" ? null : setInterval(tickTimer, 200);
@@ -603,6 +614,60 @@ function renderQuizStreak() {
   chip.classList.toggle('is-hot', active && game.streak >= 4);
   if (active) $('#quiz-combo-count').textContent = game.streak.toLocaleString('ar');
 }
+function updateDuelArena(turn = null) {
+  const panel = $('#duel-arena');
+  if (!panel || !game) return;
+  panel.hidden = !game.rivalEnabled;
+  if (!game.rivalEnabled) {
+    const callout = $('#duel-round-callout');
+    if (callout) callout.hidden = true;
+    return;
+  }
+  const rival = game.rival || RIVAL_ROSTER[0];
+  $('#duel-you-name').textContent = state.name;
+  $('#duel-you-avatar').textContent = [...state.name][0] || 'ف';
+  $('#duel-rival-name').textContent = rival.name;
+  $('#duel-rival-avatar').textContent = rival.icon;
+  $('#duel-you-score').textContent = game.score.toLocaleString('ar');
+  $('#duel-rival-score').textContent = game.rivalScore.toLocaleString('ar');
+  $('#duel-you-brief').textContent = game.correct.toLocaleString('ar') + ' إجابة صحيحة';
+  $('#duel-rival-brief').textContent = turn ? (turn.rivalCorrect ? 'أصاب هذه الجولة' : 'أضاع هذه الجولة') : 'يترقّب إجابتك';
+  $('#duel-round-label').textContent = (game.index + 1).toLocaleString('ar') + ' / ' + game.questions.length.toLocaleString('ar');
+  const topScore = Math.max(1, game.score, game.rivalScore);
+  $('#duel-you-meter').style.width = Math.round(game.score / topScore * 100) + '%';
+  $('#duel-rival-meter').style.width = Math.round(game.rivalScore / topScore * 100) + '%';
+  const difference = game.score - game.rivalScore;
+  $('#duel-state').textContent = difference > 0 ? 'أنت في الصدارة' : difference < 0 ? 'الخصم يتقدّم' : 'تعادل';
+  panel.classList.toggle('player-leading', difference > 0);
+  panel.classList.toggle('rival-leading', difference < 0);
+  const callout = $('#duel-round-callout');
+  if (callout) {
+    callout.hidden = !turn;
+    if (turn) {
+      callout.dataset.outcome = difference > 0 ? 'lead' : difference < 0 ? 'chase' : 'draw';
+      $('#duel-round-icon').textContent = difference > 0 ? '♛' : difference < 0 ? '⚡' : '✦';
+      $('#duel-round-title').textContent = difference > 0 ? 'تقدّمت في المواجهة!' : difference < 0 ? 'الخصم انتزع التقدّم' : 'التعادل مستمر!';
+      $('#duel-round-detail').textContent = 'أنت +' + turn.playerPoints.toLocaleString('ar') + ' • ' + rival.name + ' +' + turn.rivalPoints.toLocaleString('ar');
+    }
+  }
+}
+function simulateRivalTurn(question) {
+  if (!game?.rivalEnabled || !question) return null;
+  const level = Math.max(1, Number(question.level) || 1);
+  const accuracy = level === 1 ? 0.78 : level === 2 ? 0.66 : 0.54;
+  const correct = Math.random() < accuracy;
+  let points = 0;
+  if (correct) {
+    game.rivalCorrect += 1;
+    game.rivalStreak += 1;
+    points = 100 + (level - 1) * 10 + randomInt(7) * 2 + Math.min(30, Math.max(0, game.rivalStreak - 1) * 5);
+  } else {
+    game.rivalStreak = 0;
+  }
+  game.rivalAnswers.push({ correct, points });
+  game.rivalScore += points;
+  return { correct, points };
+}
 function updateCampaignPowerups() {
   const panel = $('#campaign-powerups');
   if (!panel || !game || game.mode !== "campaign") return;
@@ -690,6 +755,7 @@ function answerQuestion(choice, timedOut = false, confirmed = false) {
     hapticFeedback('warning');
   }
   game.answers.push({ questionId: question.id, choice, correct: question.correct, isCorrect, points, timedOut });
+  const rivalTurn = simulateRivalTurn(question);
   if (game.mode === "millionaire") {
     if (isCorrect) {
       game.millionairePrize = MILLIONAIRE_PRIZES[game.index] || game.millionairePrize;
@@ -714,6 +780,7 @@ function answerQuestion(choice, timedOut = false, confirmed = false) {
   $('#feedback-explanation').textContent = question.why;
   $('#feedback-reference').textContent = `المرجع: ${question.ref}`;
   $('#quiz-score').textContent = `${game.score.toLocaleString('ar')} نقطة`;
+  if (rivalTurn) updateDuelArena({ playerCorrect: isCorrect, playerPoints: points, rivalCorrect: rivalTurn.correct, rivalPoints: rivalTurn.points });
   $('#streak-hint').textContent = game.streak >= 2 ? `أحسنت! ${game.streak} إجابات صحيحة متتالية` : 'ثبّت المعلومة وتابع التحدّي';
   $('#next-question').hidden = false;
   $('#next-question').textContent = game.mode === "millionaire" && game.failed ? "استلام الجائزة" : game.index === game.questions.length - 1 ? "عرض النتيجة" : "السؤال التالي";
@@ -857,6 +924,18 @@ function finishQuiz() {
     const answer = game.answers[index];
     return `<article class="review-item"><span class="review-status ${answer?.isCorrect ? '' : 'bad'}">${answer?.isCorrect ? '✓' : '×'}</span><div><strong>${escapeHTML(question.q)}</strong><small>الإجابة الصحيحة: ${escapeHTML(question.a[question.correct])}</small></div><span class="review-result ${answer?.isCorrect ? '' : 'bad'}">${answer?.isCorrect ? `+${answer.points}` : 'لم تُصب'}</span></article>`;
   }).join('');
+  const resultDuel = $('#result-duel');
+  if (resultDuel && game.rivalEnabled) {
+    const difference = game.score - game.rivalScore;
+    resultDuel.hidden = false;
+    resultDuel.dataset.outcome = difference > 0 ? 'win' : difference < 0 ? 'loss' : 'draw';
+    $('#result-duel-title').textContent = difference > 0 ? 'فزت بالمواجهة!' : difference < 0 ? 'الخصم فاز هذه المرة' : 'انتهت المواجهة بالتعادل';
+    $('#result-duel-player').textContent = game.score.toLocaleString('ar');
+    $('#result-duel-rival').textContent = game.rivalScore.toLocaleString('ar');
+    $('#result-duel-subtitle').textContent = state.name + ' ضد ' + (game.rival?.name || 'الخصم') + ' • ' + game.correct.toLocaleString('ar') + ' إجابة صحيحة مقابل ' + game.rivalCorrect.toLocaleString('ar');
+  } else if (resultDuel) {
+    resultDuel.hidden = true;
+  }
   const previousLevel = levelFor(state.xp - xpGain);
   const newLevel = levelFor(state.xp);
   setScreen('result');
