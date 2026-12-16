@@ -274,7 +274,7 @@ assert.match(showUi, /\.broadcast-stage/);
 assert.match(showUi, /\.championship-grid/);
 assert.match(showUi, /\.question-prompt-frame/);
 assert.match(showUi, /prefers-reduced-motion/);
-assert.ok(html.includes('class="arena-v21"'));
+assert.ok(html.includes('class="arena-v21 arena-v22"'));
 assert.ok(html.includes('class="game-lobby-home"'));
 assert.ok(html.includes('id="duel-arena"'));
 assert.ok(html.includes('id="duel-rival-score"'));
