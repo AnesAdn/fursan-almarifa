@@ -208,6 +208,7 @@ assert.equal(falcons.answered, 4);
 assert.equal(tigers.answered, 2);
 
 console.log('OK: Arabic app shell, unique DOM IDs, manifest, Capacitor config, Android workflow and authenticated room rules.');
+// Arena 1.15 rebuild shell and responsive stylesheet are validated above.
 
 assert.ok(js.includes('function toggleHaptics()'));
 assert.ok(js.includes('haptics: raw.haptics !== false'));
