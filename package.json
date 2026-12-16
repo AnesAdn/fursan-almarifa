@@ -1,11 +1,11 @@
 {
   "name": "fursan-almarifa",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "type": "module",
-  "description": "فرسان المعرفة V1 — لعبة مسابقات تنافسية بساحة مواجهة وخصم آلي",
+  "description": "فرسان المعرفة V1 — بطولة معرفية ملحمية بمواجهات ومهمات يومية وجولات حسم",
   "scripts": {
-    "test": "node --check www/app.js && node --check www/progression.js && node --check www/native-bridge.js && node --check scripts/configure-gradle-mirrors.mjs && node tests/validate-questions.mjs && node tests/validate-progression.mjs && node tests/validate-project.mjs",
+    "test": "node --check www/app.js && node --check www/progression.js && node --check www/gameplay.js && node --check www/native-bridge.js && node --check scripts/configure-gradle-mirrors.mjs && node tests/validate-gameplay.mjs && node tests/validate-questions.mjs && node tests/validate-progression.mjs && node tests/validate-project.mjs",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:debug": "cd android && ./gradlew assembleDebug",
@@ -29,5 +29,5 @@
   "allowScripts": {
     "esbuild@0.28.2": true
   },
-  "androidVersionCode": 21
+  "androidVersionCode": 22
 }

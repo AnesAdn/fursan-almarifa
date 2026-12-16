@@ -1,5 +1,6 @@
 import { CATEGORIES, QUESTIONS, CATEGORY_MAP } from './questions.js';
 import { CAMPAIGN_WORLDS, QUESTIONS_PER_STAGE, campaignStageKey, getStageStars, isStageUnlocked, getCampaignStats, getNextAvailableStage, getStageQuestions } from './progression.js';
+import { DAILY_MISSIONS, normalizeDailyMissionProgress, getDailyMissionProgress, calculateBattlePoints, isShowdownRound } from './gameplay.js';
 
 const STORE_KEY = 'fursan-almarifa-progress-v1';
 const LEGACY_STORE_KEY = 'fursan-almarifa-progress-v2';
@@ -62,7 +63,8 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const defaultState = () => ({
   name: 'فارس', xp: 0, bestScore: 0, games: 0, correct: 0, streak: 0, quizLength: 10,
-  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: [], favorites: [], campaign: {}, coins: 0
+  lastPlayed: '', dailyClaimed: '', sound: true, haptics: true, history: [], achievements: [], mistakes: [], favorites: [], campaign: {}, coins: 0,
+  dailyMissions: { date: '', correct: 0, games: 0, wins: 0, claimed: [] }
 });
 
 function loadState() {
@@ -122,7 +124,8 @@ function loadState() {
       correct: count(raw.correct), streak: count(raw.streak),
       lastPlayed: typeof raw.lastPlayed === 'string' ? raw.lastPlayed.slice(0, 10) : '',
       dailyClaimed: typeof raw.dailyClaimed === 'string' ? raw.dailyClaimed.slice(0, 10) : '',
-      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites, campaign, coins: Math.min(999999, count(raw.coins)), quizLength: [5, 10, 15].includes(Number(raw.quizLength)) ? Number(raw.quizLength) : 10
+      sound: raw.sound !== false, haptics: raw.haptics !== false, history, achievements, mistakes, favorites, campaign, coins: Math.min(999999, count(raw.coins)), quizLength: [5, 10, 15].includes(Number(raw.quizLength)) ? Number(raw.quizLength) : 10,
+      dailyMissions: normalizeDailyMissionProgress(raw.dailyMissions, localDateKey())
     };
   } catch { return defaultState(); }
 }
@@ -130,6 +133,7 @@ let state = loadState();
 let game = null;
 let reviewMode = 'mistakes';
 let timerHandle = null;
+let matchIntroHandle = null;
 let toastHandle = null;
 let roomSession = null;
 let firebaseApp = null;
@@ -187,17 +191,34 @@ function playTone(kind = 'tap') {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = 'sine';
-    oscillator.frequency.value = kind === 'correct' ? 660 : kind === 'wrong' ? 220 : 420;
-    gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.055, context.currentTime + .02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + .17);
-    oscillator.connect(gain); gain.connect(context.destination);
-    oscillator.start(); oscillator.stop(context.currentTime + .18);
-    oscillator.onended = () => context.close();
-  } catch { /* Audio is optional. */ }
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    const cues = {
+      tap: [[420, 0, .08, .025]],
+      correct: [[660, 0, .12, .045], [880, .09, .16, .05]],
+      wrong: [[220, 0, .2, .045], [170, .1, .18, .035]],
+      countdown: [[470, 0, .14, .045]],
+      go: [[620, 0, .12, .05], [790, .1, .14, .05], [1040, .22, .2, .055]],
+      streak: [[660, 0, .11, .045], [880, .08, .12, .05], [1100, .17, .2, .05]],
+      boss: [[330, 0, .18, .055], [440, .15, .18, .05], [660, .3, .28, .055]],
+      victory: [[523, 0, .14, .05], [659, .12, .15, .05], [784, .24, .18, .055], [1047, .38, .3, .06]]
+    };
+    const notes = cues[kind] || cues.tap;
+    let remaining = notes.length;
+    for (const [frequency, offset, duration, volume] of notes) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = context.currentTime + offset;
+      oscillator.type = kind === 'boss' ? 'triangle' : 'sine';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + .018);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+      oscillator.connect(gain); gain.connect(context.destination);
+      oscillator.onended = () => { remaining -= 1; if (!remaining) context.close(); };
+      oscillator.start(start);
+      oscillator.stop(start + duration + .01);
+    }
+  } catch { /* Audio is optional and must never block gameplay. */ }
 }
 let mainNavigationTab = 'home';
 function setScreen(name) {
@@ -280,6 +301,55 @@ function setQuizLength(value) {
   renderQuizLengthPicker();
   showToast('تم حفظ الجولة المفضّلة: ' + length.toLocaleString('ar') + ' أسئلة.');
 }
+function getDailyMissionState() {
+  const current = normalizeDailyMissionProgress(state.dailyMissions, localDateKey());
+  if (current.date !== state.dailyMissions?.date) {
+    state.dailyMissions = current;
+    persist();
+  }
+  return state.dailyMissions;
+}
+function renderDailyMissions() {
+  const list = $('#daily-missions-list');
+  if (!list) return;
+  const progress = getDailyMissionState();
+  let completed = 0;
+  list.innerHTML = DAILY_MISSIONS.map(mission => {
+    const snapshot = getDailyMissionProgress(progress, mission.id);
+    const claimed = progress.claimed.includes(mission.id);
+    if (snapshot.complete) completed += 1;
+    const percent = Math.round(snapshot.value / mission.target * 100);
+    const buttonText = claimed ? 'تم الاستلام ✓' : snapshot.complete ? 'استلم الجائزة' : 'واصل اللعب ←';
+    const action = claimed ? '' : snapshot.complete ? 'claim-daily-mission' : 'start-mixed';
+    return '<article class="daily-mission-card ' + (snapshot.complete ? 'is-ready ' : '') + (claimed ? 'is-claimed' : '') + '">' +
+      '<div class="daily-mission-icon">' + mission.icon + '</div>' +
+      '<div class="daily-mission-copy"><strong>' + mission.title + '</strong><small>' + mission.detail + '</small>' +
+      '<div class="daily-mission-progress"><span style="width:' + percent + '%"></span></div>' +
+      '<div class="daily-mission-meta"><span>' + snapshot.value.toLocaleString('ar') + ' / ' + mission.target.toLocaleString('ar') + '</span><b>+' + mission.rewardXp + ' XP • +' + mission.rewardCoins + ' ◈</b></div></div>' +
+      '<button type="button" class="daily-mission-action" ' + (claimed ? 'disabled' : '') + (action ? ' data-action="' + action + '"' : '') + ' data-mission-id="' + mission.id + '">' + buttonText + '</button></article>';
+  }).join('');
+  const summary = $('#daily-missions-summary');
+  if (summary) summary.textContent = completed === DAILY_MISSIONS.length
+    ? 'اكتملت كل عقود اليوم — استلم جوائزك!'
+    : completed.toLocaleString('ar') + ' من ' + DAILY_MISSIONS.length.toLocaleString('ar') + ' مهمات مكتملة';
+}
+function claimDailyMission(missionId) {
+  const mission = DAILY_MISSIONS.find(item => item.id === missionId);
+  if (!mission) return;
+  const progress = getDailyMissionState();
+  if (progress.claimed.includes(mission.id)) { showToast('استلمت جائزة هذه المهمة بالفعل.'); return; }
+  if (!getDailyMissionProgress(progress, mission.id).complete) { showToast('أكمل المهمة أولاً لتحصل على جائزتها.'); return; }
+  progress.claimed.push(mission.id);
+  const previousLevel = levelFor(state.xp);
+  state.xp = Math.min(999999999, state.xp + mission.rewardXp);
+  state.coins = Math.min(999999, state.coins + mission.rewardCoins);
+  persist();
+  updateCoinWallet();
+  renderDailyMissions();
+  renderHome();
+  showToast('جائزة ' + mission.title + ': +' + mission.rewardXp + ' XP و +' + mission.rewardCoins + ' عملة!');
+  if (levelFor(state.xp) > previousLevel) playTone('victory');
+}
 function renderHome() {
   const level = levelFor(state.xp);
   const intoLevel = state.xp % 500;
@@ -335,6 +405,7 @@ function renderHome() {
     if (label) label.textContent = `${count.toLocaleString('ar')} سؤالاً`;
   });
   renderAchievementStrip();
+  renderDailyMissions();
   renderCampaignMap();
 }
 
@@ -413,12 +484,14 @@ function startCampaignStage(worldIndex, stageIndex) {
     return {...question,a:options.map(option=>option.text),correct:options.findIndex(option=>option.correct)};
   });
   clearInterval(timerHandle);
+  clearTimeout(matchIntroHandle);
   const stage = world.stages[stageIndex];
   const timeLimit = stageIndex === 2 ? 15 : QUESTION_TIME;
   game = {
     category:world.category, mode:"campaign", campaignStage:{worldIndex,stageIndex}, questions,
-    index:0,score:0,correct:0,streak:0,answers:[],timeLimit,timeLeft:timeLimit,
-    deadline:0,submitted:false,awardedDaily:false,startedAt:Date.now(),
+    index:0,score:0,correct:0,streak:0,bestStreak:0,answers:[],timeLimit,timeLeft:timeLimit,
+    rival:RIVAL_ROSTER[randomInt(RIVAL_ROSTER.length)],rivalEnabled:true,rivalScore:0,rivalCorrect:0,rivalStreak:0,rivalAnswers:[],introActive:true,
+    deadline:0,submitted:false,finished:false,awardedDaily:false,startedAt:Date.now(),
     powerups:{fiftyUsed:false,timeUsed:false},
     lastConfig:{category:world.category,mode:"campaign",worldIndex,stageIndex}
   };
@@ -427,6 +500,7 @@ function startCampaignStage(worldIndex, stageIndex) {
   $("#question-mode-tag").textContent = stageIndex === 2 ? "اختبار النخبة" : "طور المغامرة";
   setScreen("quiz");
   renderQuestion();
+  startMatchIntro();
 }
 
 const ACHIEVEMENTS = [
@@ -458,6 +532,7 @@ function renderAchievementStrip() {
 }
 function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   clearInterval(timerHandle);
+  clearTimeout(matchIntroHandle);
   const dailyAlready = mode === 'daily' && state.dailyClaimed === localDateKey();
   const selectedCount = mode === 'daily' ? QUESTION_COUNT : mode === 'millionaire' ? 15 : ([5, 10, 15].includes(Number(requestedLength)) ? Number(requestedLength) : ([5, 10, 15].includes(Number(state.quizLength)) ? Number(state.quizLength) : QUESTION_COUNT));
   const questions = getQuestions(category, mode, selectedCount);
@@ -465,7 +540,7 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   const rival = mode === 'millionaire' ? null : RIVAL_ROSTER[randomInt(RIVAL_ROSTER.length)];
   game = {
     category, mode: dailyAlready ? 'classic' : mode, questions, index: 0, score: 0, correct: 0, streak: 0,
-    rival, rivalEnabled: Boolean(rival), rivalScore: 0, rivalCorrect: 0, rivalStreak: 0, rivalAnswers: [],
+    rival, rivalEnabled: Boolean(rival), rivalScore: 0, rivalCorrect: 0, rivalStreak: 0, rivalAnswers: [], bestStreak: 0, introActive: true, finished: false,
     answers: [], selectedChoice: null, lifelines: { fifty: false, audience: false, switch: false }, millionairePrize: 0, safePrize: 0, finalPrize: 0, failed: false,
     timeLimit: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, timeLeft: mode === 'speed' ? SPEED_QUESTION_TIME : mode === 'millionaire' ? 0 : QUESTION_TIME, deadline: 0, submitted: false, awardedDaily: !dailyAlready,
     startedAt: Date.now(), lastConfig: { category, mode: dailyAlready && mode === 'daily' ? 'classic' : mode, count: selectedCount }
@@ -480,6 +555,7 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   $('#quiz-category-title').textContent = categoryName(category);
   setScreen('quiz');
   renderQuestion();
+  startMatchIntro();
 }
 function renderQuestion() {
   if (!game) return;
@@ -504,7 +580,16 @@ function renderQuestion() {
   $('#question-category').textContent = category?.name || '';
   $('#question-text').textContent = question.q;
   $('#question-mode-tag').textContent = game.mode === "campaign" ? (game.campaignStage.stageIndex === 2 ? "اختبار النخبة" : "طور المغامرة") : game.mode === "millionaire" ? "التحدّي الذهبي" : game.mode === "speed" ? "سباق السرعة" : game.mode === "daily" ? "مهمة اليوم" : "تحدٍ فردي";
-  $('.question-stage').classList.toggle('boss-round', game.mode === "campaign" && game.campaignStage?.stageIndex === 2);
+  const showdown = isShowdownRound(game.index + 1, game.mode);
+  $('.question-stage').classList.toggle('boss-round', showdown || (game.mode === "campaign" && game.campaignStage?.stageIndex === 2));
+  $('#showdown-banner').hidden = !showdown;
+  if (showdown) {
+    $('#showdown-title').textContent = 'السؤال ' + (game.index + 1).toLocaleString('ar') + ' • سؤال الحسم';
+    $('#showdown-detail').textContent = 'النقاط مضاعفة ×2. سؤال واحد قد يقلب نتيجة المواجهة!';
+    playTone('boss');
+    hapticFeedback('warning');
+  }
+  if (showdown) document.body.dataset.showdown = 'true'; else delete document.body.dataset.showdown;
   renderBookmarkButton(question.id);
   $('#millionaire-lifelines').hidden = game.mode !== "millionaire";
   $('#audience-panel').hidden = true;
@@ -524,7 +609,57 @@ function renderQuestion() {
   updateDuelArena();
   $('#streak-hint').textContent = game.streak >= 2 ? `سلسلة رائعة: ${game.streak} إجابات متتالية` : 'ابدأ سلسلة الإجابات الصحيحة';
   clearInterval(timerHandle);
-  timerHandle = game.mode === "millionaire" ? null : setInterval(tickTimer, 200);
+  timerHandle = game.introActive || game.mode === "millionaire" ? null : setInterval(tickTimer, 200);
+}
+function startMatchClock() {
+  if (!game) return;
+  game.introActive = false;
+  game.paused = false;
+  const overlay = $('#match-intro');
+  if (overlay) overlay.hidden = true;
+  clearInterval(timerHandle);
+  if (game.mode === 'millionaire') { timerHandle = null; return; }
+  game.deadline = Date.now() + Math.max(1, game.timeLeft) * 1000;
+  timerHandle = setInterval(tickTimer, 200);
+}
+function startMatchIntro() {
+  if (!game) return;
+  const overlay = $('#match-intro');
+  if (!overlay) { startMatchClock(); return; }
+  clearTimeout(matchIntroHandle);
+  game.introActive = true;
+  game.paused = false;
+  overlay.hidden = false;
+  $('#match-intro-player').textContent = state.name;
+  $('#match-intro-player-avatar').textContent = [...state.name][0] || 'ف';
+  $('#match-intro-rival').textContent = game.rival?.name || (game.mode === 'millionaire' ? 'سلّم الجوائز' : 'حارس البوابة');
+  $('#match-intro-rival-avatar').textContent = game.rival?.icon || '♛';
+  $('#match-intro-rival-type').textContent = game.rival ? 'خصم آلي' : game.mode === 'millionaire' ? 'التحدّي الذهبي' : 'اختبار المرحلة';
+  $('#match-intro-kicker').textContent = game.mode === 'millionaire' ? 'FURSAN • THE GOLDEN CHALLENGE' : game.mode === 'campaign' ? 'FURSAN • CAMPAIGN BATTLE' : 'FURSAN • MAIN EVENT';
+  $('#match-intro-title').textContent = game.mode === 'millionaire' ? 'طريقك إلى الجائزة الكبرى' : game.mode === 'campaign' ? 'افتح بوابة الميدان' : 'المواجهة على وشك البدء';
+  $('#match-intro-subtitle').textContent = game.mode === 'speed' ? 'الوقت قصير… القرار السريع يصنع الفارق.' : 'ركّز، احسم، ولا تمنح خصمك فرصة.';
+  let count = 3;
+  const tick = () => {
+    if (!game || !game.introActive) return;
+    const counter = $('#match-intro-count');
+    counter.classList.remove('is-changing');
+    void counter.offsetWidth;
+    counter.textContent = count > 0 ? String(count) : 'انطلق!';
+    counter.classList.add('is-changing');
+    playTone(count > 0 ? 'countdown' : 'go');
+    hapticFeedback(count > 0 ? 'tap' : 'success');
+    if (count <= 0) { matchIntroHandle = setTimeout(startMatchClock, 520); return; }
+    count -= 1;
+    matchIntroHandle = setTimeout(tick, 650);
+  };
+  tick();
+}
+function skipMatchIntro() {
+  if (!game?.introActive) return;
+  clearTimeout(matchIntroHandle);
+  matchIntroHandle = null;
+  startMatchClock();
+  hapticFeedback('tap');
 }
 function renderPrizeLadder() {
   const ladder = $('#prize-ladder');
@@ -610,9 +745,14 @@ function renderQuizStreak() {
   const chip = $('#quiz-combo');
   if (!chip || !game) return;
   const active = game.streak >= 2;
+  const multiplier = game.streak >= 7 ? '×1.75' : game.streak >= 5 ? '×1.5' : game.streak >= 3 ? '×1.25' : '×1';
   chip.hidden = !active;
   chip.classList.toggle('is-hot', active && game.streak >= 4);
-  if (active) $('#quiz-combo-count').textContent = game.streak.toLocaleString('ar');
+  chip.classList.toggle('is-legendary', game.streak >= 7);
+  if (active) {
+    $('#quiz-combo-count').textContent = game.streak.toLocaleString('ar');
+    $('#quiz-combo-multiplier').textContent = multiplier;
+  }
 }
 function updateDuelArena(turn = null) {
   const panel = $('#duel-arena');
@@ -660,7 +800,7 @@ function simulateRivalTurn(question) {
   if (correct) {
     game.rivalCorrect += 1;
     game.rivalStreak += 1;
-    points = 100 + (level - 1) * 10 + randomInt(7) * 2 + Math.min(30, Math.max(0, game.rivalStreak - 1) * 5);
+    points = calculateBattlePoints({ level, timeLeft: randomInt(7), streak: game.rivalStreak, round: game.index + 1, mode: game.mode }).points;
   } else {
     game.rivalStreak = 0;
   }
@@ -745,9 +885,11 @@ function answerQuestion(choice, timedOut = false, confirmed = false) {
     const difficultyBonus = (question.level - 1) * 10;
     const speedBonus = Math.max(0, game.timeLeft) * 2;
     const comboBonus = Math.min(30, Math.max(0, game.streak - 1) * 5);
-    points = 100 + difficultyBonus + speedBonus + comboBonus;
+    const battlePoints = calculateBattlePoints({ level: question.level, timeLeft: game.timeLeft, streak: game.streak, round: game.index + 1, mode: game.mode });
+    points = battlePoints.points;
+    game.bestStreak = Math.max(game.bestStreak || 0, game.streak);
     game.score += points;
-    playTone('correct');
+    playTone(game.streak >= 3 ? 'streak' : 'correct');
     hapticFeedback('success');
   } else {
     game.streak = 0;
@@ -776,7 +918,9 @@ function answerQuestion(choice, timedOut = false, confirmed = false) {
   feedback.hidden = false;
   feedback.classList.toggle('is-wrong', !isCorrect);
   $('#feedback-icon').textContent = isCorrect ? '✓' : '×';
-  $('#feedback-title').textContent = isCorrect ? `إجابة صحيحة! +${points} نقطة` : timedOut ? 'انتهى الوقت!' : 'ليست هذه الإجابة الصحيحة';
+  const streakMark = isCorrect && game.streak >= 3 ? ' • سلسلة ×' + (game.streak >= 7 ? '1.75' : game.streak >= 5 ? '1.5' : '1.25') : '';
+  const showdownMark = isCorrect && isShowdownRound(game.index + 1, game.mode) ? ' • سؤال الحسم ×2' : '';
+  $('#feedback-title').textContent = isCorrect ? ('إجابة صحيحة! +' + points + ' نقطة' + streakMark + showdownMark) : timedOut ? 'انتهى الوقت!' : 'ليست هذه الإجابة الصحيحة';
   $('#feedback-explanation').textContent = question.why;
   $('#feedback-reference').textContent = `المرجع: ${question.ref}`;
   $('#quiz-score').textContent = `${game.score.toLocaleString('ar')} نقطة`;
@@ -798,13 +942,22 @@ function nextQuestion() {
   finishQuiz();
 }
 function finishQuiz() {
-  if (!game) return;
+  if (!game || game.finished) return;
+  game.finished = true;
   clearInterval(timerHandle);
+  clearTimeout(matchIntroHandle);
+  $('#match-intro').hidden = true;
   const total = game.mode === "millionaire" ? game.index + 1 : game.questions.length;
   const playedQuestions = game.questions.slice(0, total);
   if (game.mode === "millionaire") game.finalPrize = game.correct === 15 && total === 15 ? 1000000 : (game.safePrize || 0);
   const accuracy = Math.round(game.correct / total * 100);
   const dailyBonus = game.mode === 'daily' && game.awardedDaily ? 100 : 0;
+  const dailyMissionProgress = getDailyMissionState();
+  dailyMissionProgress.correct = Math.min(999999, dailyMissionProgress.correct + game.correct);
+  dailyMissionProgress.games = Math.min(999999, dailyMissionProgress.games + 1);
+  const rivalWon = Boolean(game.rivalEnabled && game.score > game.rivalScore);
+  if (rivalWon) dailyMissionProgress.wins = Math.min(999999, dailyMissionProgress.wins + 1);
+  state.dailyMissions = dailyMissionProgress;
   let campaignResult = null;
   let campaignBonus = 0;
   let campaignCoinBonus = 0;
@@ -831,6 +984,7 @@ function finishQuiz() {
     };
   }
   const xpGain = Math.max(8, Math.round(game.score * .55) + game.correct * 8) + dailyBonus + campaignBonus;
+  const roundCoins = Math.min(60, 5 + Math.floor(game.correct * 1.5) + (rivalWon ? 12 : 0) + ((game.bestStreak || 0) >= 5 ? 8 : 0));
   const today = localDateKey();
   const oldDate = state.lastPlayed;
   if (oldDate !== today) state.streak = oldDate === yesterdayKey() ? state.streak + 1 : 1;
@@ -838,6 +992,7 @@ function finishQuiz() {
   state.games += 1;
   state.correct += game.correct;
   state.xp += xpGain;
+  state.coins = Math.min(999999, state.coins + roundCoins);
   state.bestScore = Math.max(state.bestScore, game.score);
   if (game.mode === 'daily' && game.awardedDaily) state.dailyClaimed = today;
   playedQuestions.forEach((question, index) => {
@@ -919,6 +1074,8 @@ function finishQuiz() {
   $('#result-correct').textContent = `${game.correct}/${total}`;
   $('#result-accuracy').textContent = `${accuracy}%`;
   $('#result-xp').textContent = `+${xpGain}`;
+  $('#result-coins').textContent = '+' + roundCoins.toLocaleString('ar');
+  $('#result-loot-note').textContent = rivalWon ? 'مكافأة الفوز • تشمل مكافأة الأداء' : 'مكافأة الأداء والمشاركة';
   $('#review-count').textContent = `${total} أسئلة`;
   $('#review-list').innerHTML = playedQuestions.map((question, index) => {
     const answer = game.answers[index];
@@ -936,23 +1093,35 @@ function finishQuiz() {
   } else if (resultDuel) {
     resultDuel.hidden = true;
   }
+  renderDailyMissions();
   const previousLevel = levelFor(state.xp - xpGain);
   const newLevel = levelFor(state.xp);
   setScreen('result');
-  if (newLevel > previousLevel) showToast(`مبروك! وصلت إلى المستوى ${newLevel}`);
+  if (newLevel > previousLevel) { showToast(`مبروك! وصلت إلى المستوى ${newLevel}`); playTone('victory'); hapticFeedback('success'); }
+  else if (rivalWon) playTone('victory');
   if (game.mode !== "campaign") game.lastConfig = { category: game.category, mode: game.mode };
 }
 function pauseQuizTimer() {
-  if (!game || game.mode === "millionaire" || game.submitted || game.paused) return;
+  if (!game || game.submitted || game.paused) return;
+  if (game.introActive) {
+    clearTimeout(matchIntroHandle);
+    matchIntroHandle = null;
+    game.introActive = false;
+    game.paused = true;
+    $('#match-intro').hidden = true;
+    return;
+  }
+  if (game.mode === "millionaire") return;
   game.timeLeft = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
   clearInterval(timerHandle);
   timerHandle = null;
   game.paused = true;
 }
 function resumeQuizTimer() {
-  if (!game || game.mode === "millionaire" || game.submitted || !game.paused || !$('#modal-backdrop').hidden) return;
-  game.deadline = Date.now() + Math.max(0, game.timeLeft) * 1000;
+  if (!game || game.submitted || !game.paused || !$('#modal-backdrop').hidden) return;
   game.paused = false;
+  if (game.mode === "millionaire") return;
+  game.deadline = Date.now() + Math.max(0, game.timeLeft) * 1000;
   clearInterval(timerHandle);
   timerHandle = setInterval(tickTimer, 200);
 }
@@ -1610,6 +1779,8 @@ document.addEventListener('click', event => {
     case 'next-question': nextQuestion(); break;
     case 'quit-quiz': quitQuiz(); break;
     case 'retry': retryQuiz(); break;
+    case 'skip-match-intro': skipMatchIntro(); break;
+    case 'claim-daily-mission': claimDailyMission(actionButton.dataset.missionId || ''); break;
     case 'close-modal': closeModal(); break;
     case 'save-name': saveName(); break;
     case 'toggle-sound': toggleSound(); break;
@@ -1627,7 +1798,7 @@ document.addEventListener('click', event => {
     case 'copy-room-code': copyRoomCode(); break;
     case 'share-result': shareResult(); break;
     case 'share-room-invite': shareRoomInvite(); break;
-    case 'confirm-quit': game = null; closeModal(); setScreen('home'); break;
+    case 'confirm-quit': clearTimeout(matchIntroHandle); $('#match-intro').hidden = true; game = null; closeModal(); setScreen('home'); break;
     case 'clear-history': if (confirm('هل تريد مسح سجل الجولات؟')) clearHistory(); break;
   }
 });
