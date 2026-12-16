@@ -1,3 +1,8 @@
+## 1.13.0 — Arena Rebirth
+- Rebuilt the home lobby into a focused game arena with four clear match modes, a daily quest, category arenas, trophy-road progress, and a player HUD.
+- Replaced the former book-like Android launcher mark with a knight-shield emblem for adaptive and legacy Android launchers; refreshed the web app icon.
+- Introduced a dedicated responsive visual system for the lobby, match, results, rooms, profile, and navigation.
+
 # سجل الإصدارات
 
 ## V1 — 1.12.0 — Championship Momentum

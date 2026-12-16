@@ -1,5 +1,5 @@
-const CACHE = 'fursan-almarifa-v1.12.0';
-const ASSETS = ['./', './index.html', './styles.css', './mobile.css', './campaign.css', './game-ui.css', './light-theme.css', './app-pages.css', './modern-ui.css', './show-ui.css', './arena-game.css', './arena-momentum.css', './gameplay.js', './app.js', './questions.js', './progression.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'fursan-almarifa-v1.13.0';
+const ASSETS = ['./', './index.html', './styles.css', './mobile.css', './campaign.css', './game-ui.css', './light-theme.css', './app-pages.css', './modern-ui.css', './show-ui.css', './arena-game.css', './arena-momentum.css', './arena-rebirth.css', './gameplay.js', './app.js', './questions.js', './progression.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

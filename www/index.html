@@ -19,13 +19,14 @@
   <link rel="stylesheet" href="show-ui.css">
   <link rel="stylesheet" href="arena-game.css">
   <link rel="stylesheet" href="arena-momentum.css">
+  <link rel="stylesheet" href="arena-rebirth.css">
 </head>
 <body class="arena-v21 arena-v22">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <header class="topbar">
       <button class="brand" data-action="home" aria-label="الرئيسية">
-        <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 40 12v18L24 45 8 30V12L24 3Z"/><path d="M24 9 34 15v12L24 39 14 27V15l10-6Z"/><path d="M24 15v18M15 20h18M18 31l12-14"/></svg></span>
+        <span class="brand-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M54 4 96 22 92 61Q88 88 54 104 20 88 16 61L12 22Z" fill="#d9b66d"/><path d="M54 12 87 27 84 60Q80 81 54 94 28 81 24 60L21 27Z" fill="#0a2a1e"/><path d="M48 36Q61 16 80 23 74 37 58 42Z" fill="#e8c879"/><path d="M34 60Q34 42 51 38L71 43Q85 49 84 67L77 82 68 89H45L38 79Z" fill="#e9d7a7"/><path d="M39 64H81L75 77H45Z" fill="#10291f"/><path d="M45 67H74" stroke="#e8c879" stroke-width="3" stroke-linecap="round"/></svg></span>
         <span class="brand-copy"><strong>فرسان المعرفة</strong><small>مسابقة المعرفة الكبرى</small></span><span class="version-chip">V1</span>
       </button>
       <div class="top-actions">
@@ -36,68 +37,44 @@
     </header>
 
     <main>
-      <section class="screen active" id="screen-home" aria-labelledby="welcome-title">
-<div class="game-lobby-home">
-  <div class="lobby-season-line"><span><i></i> الموسم الأول</span><strong>ساحة البطولة مفتوحة</strong></div>
-  <div class="lobby-hero">
-    <div class="lobby-hero-copy">
-      <span class="lobby-kicker">FURSAN • KNOWLEDGE BATTLE</span>
-      <h1>هنا يُصنع<br><em>أبطال المعرفة</em></h1>
-      <p>أجب بسرعة، نافس خصمك، وارفع راية الفوز في كل جولة.</p>
-      <div class="lobby-hero-actions">
-        <button class="lobby-play-button" type="button" data-action="start-mixed"><span>ابدأ اللعب الآن</span><b>▶</b></button>
-        <button class="lobby-campaign-button" type="button" data-action="campaign">رحلة البطولة <span>←</span></button>
+<section class="screen active" id="screen-home" aria-labelledby="welcome-title">
+  <div class="game-lobby-home">
+    <div class="arena-season-strip"><span class="season-emblem">♛</span><span><small>FURSAN ARENA</small><strong>الموسم الأول · ساحة الأبطال</strong></span><span class="season-live-chip"><i></i> مفتوح الآن</span></div>
+    <section class="broadcast-stage rebirth-hero" aria-label="ساحة البطولة">
+      <div class="rebirth-hero-copy">
+        <span class="rebirth-kicker"><i></i> التحدّي يبدأ من هنا</span>
+        <h1 id="welcome-title">هل تملك<br><em>روح البطل؟</em></h1>
+        <p>ادخل الميدان، أجب قبل خصمك، واجمع الانتصارات حتى تصعد إلى عرش المعرفة.</p>
+        <div class="rebirth-hero-actions"><button class="rebirth-primary" type="button" data-action="start-mixed"><span>ابدأ المواجهة</span><b>⚔</b></button><button class="rebirth-secondary" type="button" data-action="millionaire"><span>تحدّي القمة</span><b>♛</b></button></div>
+        <div class="rebirth-player"><span class="rebirth-player-avatar" id="home-player-avatar">ف</span><span class="rebirth-player-copy"><small>الفارس المتحدّي</small><strong id="welcome-name">أيها الفارس</strong><em><b id="level-title">الفارس المبتدئ</b> · المستوى <b id="level-number">01</b></em></span><span class="rebirth-player-level" id="lobby-player-level">LV.01</span><span id="lobby-avatar" hidden>ف</span><span id="lobby-player-name" hidden>فارس</span></div>
+        <div class="rebirth-xp"><div><span>خبرة الفارس</span><strong><b id="stat-xp">0</b> XP</strong></div><div class="rebirth-xp-track"><span id="level-fill"></span></div><div class="rebirth-xp-foot"><span id="level-xp-label">0 / 500 XP</span><span id="level-next-label">500 نقطة للمستوى التالي</span></div></div>
       </div>
-      <div class="lobby-player-tag"><span class="lobby-player-avatar" id="lobby-avatar">ف</span><span><small>الفارس الحالي</small><strong id="lobby-player-name">فارس</strong></span><b id="lobby-player-level">LV.01</b></div>
-    </div>
-    <div class="lobby-hero-art" aria-hidden="true"><div class="lobby-ring lobby-ring-one"></div><div class="lobby-ring lobby-ring-two"></div><div class="lobby-emblem"><span class="lobby-emblem-crown">♛</span><strong>ف</strong><small>FURSAN<br>ARENA</small></div><span class="lobby-spark lobby-spark-one">✦</span><span class="lobby-spark lobby-spark-two">✧</span><div class="lobby-platform"></div></div>
+      <div class="rebirth-hero-art" aria-hidden="true"><div class="rebirth-energy-ring ring-outer"></div><div class="rebirth-energy-ring ring-inner"></div><div class="rebirth-crest">
+        <svg viewBox="0 0 120 138"><defs><linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b6"/><stop offset=".48" stop-color="#d8ae58"/><stop offset="1" stop-color="#8c5c25"/></linearGradient><linearGradient id="crestSteel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5e5b6"/><stop offset="1" stop-color="#9b7a42"/></linearGradient></defs><path d="M60 4 109 25 104 77Q97 115 60 133 23 115 16 77L11 25Z" fill="url(#crestGold)"/><path d="M60 12 99 30 95 75Q89 106 60 122 31 106 25 75L21 30Z" fill="#09251c"/><path d="M48 35Q63 15 86 22 78 39 59 43L59 51Z" fill="url(#crestGold)"/><path d="M34 61Q34 42 51 38L72 43Q88 49 87 69L80 83 70 91H47L39 81Z" fill="url(#crestSteel)"/><path d="M39 64 82 64 76 77 45 77Z" fill="#102b21"/><path d="M46 67H74" stroke="#e8c879" stroke-width="3" stroke-linecap="round"/><path d="M43 83 76 83 68 98 54 104 40 98Z" fill="#c49a4e"/><path d="M51 102 60 110 69 102" fill="none" stroke="#f3d995" stroke-width="3" stroke-linecap="round"/></svg><span class="crest-word">FURSAN <b>•</b> V1</span>
+      </div><span class="rebirth-orbit-star star-a">✦</span><span class="rebirth-orbit-star star-b">✧</span><div class="rebirth-stage-glow"></div><span class="rebirth-art-label">KNOWLEDGE<br>CHAMPION</span></div>
+    </section>
+    <section class="rebirth-stats" aria-label="إحصاءات اللاعب"><article class="rebirth-stat"><span class="stat-glyph">🔥</span><span><small>سلسلة الأيام</small><strong id="stat-streak">0</strong></span></article><article class="rebirth-stat"><span class="stat-glyph">🏆</span><span><small>أفضل نتيجة</small><strong id="stat-best">0</strong></span></article><article class="rebirth-stat"><span class="stat-glyph">♜</span><span><small>رتبة الفارس</small><strong id="stat-level">1</strong></span></article></section>
+    <section class="home-arena-launch rebirth-modes" aria-labelledby="home-arena-title"><div class="rebirth-section-heading"><div><span class="rebirth-kicker">اختر ميدانك</span><h2 id="home-arena-title">أنماط المعركة</h2><p>أربع طرق لإثبات أنك الأفضل.</p></div><span class="rebirth-count">04 MODES</span></div>
+      <div class="championship-grid rebirth-mode-grid">
+        <button class="rebirth-mode-card mode-duel" type="button" data-action="start-mixed"><span class="mode-card-icon">⚔</span><span class="mode-card-copy"><small>واحد ضد واحد</small><strong>المواجهة</strong><em>واجه خصماً آلياً</em></span><b class="mode-card-arrow">←</b></button>
+        <button class="rebirth-mode-card mode-speed" type="button" data-action="speed"><span class="mode-card-icon">ϟ</span><span class="mode-card-copy"><small>10 ثوانٍ فقط</small><strong>سباق السرعة</strong><em>أجب قبل نفاد الوقت</em></span><b class="mode-card-arrow">←</b></button>
+        <button class="rebirth-mode-card mode-million" type="button" data-action="millionaire"><span class="mode-card-icon">♛</span><span class="mode-card-copy"><small>15 سؤالاً متصاعداً</small><strong>تحدّي القمة</strong><em>اصعد سلّم الجوائز</em></span><b class="mode-card-arrow">←</b></button>
+        <button class="rebirth-mode-card mode-team" type="button" data-action="rooms"><span class="mode-card-icon">🛡</span><span class="mode-card-copy"><small>من 2 إلى 8 لاعبين</small><strong>معركة الأصدقاء</strong><em>شكّل فريقك ونافس</em></span><b class="mode-card-arrow">←</b></button>
+      </div>
+    </section>
+    <section class="rebirth-daily" id="home-daily-card" aria-label="تحدي اليوم"><div class="daily-medal">☀</div><div class="daily-main"><span class="rebirth-kicker">مهمة اليوم · DAILY QUEST</span><h2 id="home-daily-title">بوابة اليوم مفتوحة</h2><p id="home-daily-description">أكمل 10 أسئلة في جولة واحدة لتحصل على مكافأتك.</p><div class="daily-reward-line"><span>10 أسئلة</span><span>20 ثانية للسؤال</span><strong id="home-daily-reward">+100 XP</strong></div></div><button class="daily-run-button" id="home-daily-button" type="button" data-action="daily"><span id="home-daily-button-label">ابدأ المهمة</span><b>←</b></button><small class="daily-status" id="home-daily-status">مهمة اليوم متاحة</small></section>
+    <section class="rebirth-categories" aria-labelledby="rebirth-categories-title"><div class="rebirth-section-heading"><div><span class="rebirth-kicker">ميادين التحدّي</span><h2 id="rebirth-categories-title">اختر مجال معرفتك</h2><p>كل فئة لها أسئلتها ومستوياتها.</p></div><span class="rebirth-count">04 ARENAS</span></div>
+      <div class="championship-grid rebirth-category-grid">
+        <button class="category-card rebirth-category category-quran" type="button" data-category="quran"><span class="category-symbol">۞</span><span class="category-meta"><strong>القرآن الكريم</strong><small>السور والآيات</small></span><span class="category-count">18 سؤالاً</span></button>
+        <button class="category-card rebirth-category category-seerah" type="button" data-category="seerah"><span class="category-symbol">ﷺ</span><span class="category-meta"><strong>السيرة النبوية</strong><small>المواقف والشخصيات</small></span><span class="category-count">18 سؤالاً</span></button>
+        <button class="category-card rebirth-category category-worship" type="button" data-category="worship"><span class="category-symbol">☪</span><span class="category-meta"><strong>العبادات والفقه</strong><small>الأحكام والمعارف</small></span><span class="category-count">18 سؤالاً</span></button>
+        <button class="category-card rebirth-category category-history" type="button" data-category="history"><span class="category-symbol">✦</span><span class="category-meta"><strong>التاريخ الإسلامي</strong><small>الحضارة والأحداث</small></span><span class="category-count">18 سؤالاً</span></button>
+      </div>
+    </section>
+    <section class="rebirth-road"><div class="road-seal">♛<small>ELITE</small></div><div class="road-copy"><span class="rebirth-kicker">طريق البطولة</span><h2>خطوة أخرى نحو لقب النخبة</h2><p id="home-campaign-next">وادي النور — بوابة النور</p><div class="road-progress"><span id="home-campaign-progress"></span></div><small><b id="home-campaign-stars">0</b> نجمة · <span id="home-campaign-completed">0 من 12 مرحلة</span></small></div><div class="road-actions"><button class="rebirth-road-button" type="button" data-action="campaign">تابع المراحل <b>←</b></button><button class="rebirth-road-link" type="button" data-action="continue-campaign">واصل من حيث توقفت</button></div></section>
+    <section class="daily-missions-board rebirth-missions" aria-labelledby="daily-missions-title"><div class="daily-missions-heading"><div><span class="daily-missions-kicker">DAILY CONTRACTS</span><h2 id="daily-missions-title">عقود اليوم</h2><p>أنجز المهمات واجمع الخبرة والعملات.</p></div><span class="daily-reset-chip">تتجدد يومياً</span></div><div class="daily-missions-list" id="daily-missions-list" aria-live="polite"></div><div class="daily-missions-foot"><span id="daily-missions-summary">ابدأ أول مهمة واجمع الغنائم</span><strong>مكافآت إضافية <b>XP + ◈</b></strong></div></section>
+    <section class="rebirth-last-row"><button class="rebirth-review-link" type="button" data-action="review"><span>✦</span><span><strong>مراجعة أخطائك</strong><small>تعلّم من كل جولة</small></span><b id="review-home-count">0</b></button><div class="rebirth-achievements"><div><span class="rebirth-kicker">TROPHY CASE</span><strong>خزانة الأوسمة</strong><button type="button" data-action="profile">عرض الكل ←</button></div><div class="achievement-strip" id="achievement-strip"></div></div></section>
   </div>
-  <div class="lobby-mode-heading"><span>اختر طريقة اللعب</span><small>كل جولة تبدأ من هنا</small></div>
-  <div class="lobby-mode-grid">
-    <button class="lobby-mode lobby-mode-quick" type="button" data-action="start-mixed"><span class="lobby-mode-icon">⚔</span><span><strong>مواجهة فردية</strong><small>أنت ضد خصم آلي</small></span><b>←</b></button>
-    <button class="lobby-mode lobby-mode-speed" type="button" data-action="speed"><span class="lobby-mode-icon">ϟ</span><span><strong>سباق السرعة</strong><small>10 ثوانٍ للسؤال</small></span><b>←</b></button>
-    <button class="lobby-mode lobby-mode-gold" type="button" data-action="millionaire"><span class="lobby-mode-icon">♛</span><span><strong>تحدّي القمة</strong><small>15 سؤالاً وجائزة كبرى</small></span><b>←</b></button>
-    <button class="lobby-mode lobby-mode-team" type="button" data-action="rooms"><span class="lobby-mode-icon">🛡</span><span><strong>معركة الأصدقاء</strong><small>فرق وغرف جماعية</small></span><b>←</b></button>
-  </div>
-  <div class="lobby-category-heading"><div><span>ميادين المعرفة</span><small>اختر مجالاً وابدأ المواجهة</small></div><span class="lobby-category-count">04 ميادين</span></div>
-  <div class="lobby-category-grid">
-    <button type="button" data-category="quran"><span>۞</span><strong>القرآن الكريم</strong><b>←</b></button>
-    <button type="button" data-category="seerah"><span>ﷺ</span><strong>السيرة النبوية</strong><b>←</b></button>
-    <button type="button" data-category="worship"><span>☪</span><strong>العبادات والفقه</strong><b>←</b></button>
-    <button type="button" data-category="history"><span>✦</span><strong>التاريخ الإسلامي</strong><b>←</b></button>
-  </div>
-  <section class="daily-missions-board" aria-labelledby="daily-missions-title">
-    <div class="daily-missions-heading"><div><span class="daily-missions-kicker">DAILY CONTRACTS • عقود اليوم</span><h2 id="daily-missions-title">ثلاث مهمات… وثلاث جوائز</h2><p>كل إنجاز يقرّبك من رتبة الفارس الأسطوري.</p></div><span class="daily-reset-chip">تتجدد يومياً</span></div>
-    <div class="daily-missions-list" id="daily-missions-list" aria-live="polite"></div>
-    <div class="daily-missions-foot"><span id="daily-missions-summary">ابدأ أول مهمة واجمع الغنائم</span><strong>جوائز إضافية <b>XP + ◈</b></strong></div>
-  </section>
-</div>
-<div class="home-season-bar"><div class="season-mark"><span class="season-mark-icon">♛</span><span><small>الموسم الأول</small><strong>بطولة فرسان المعرفة</strong></span></div><div class="season-live"><i></i> الموسم مفتوح</div></div>
-<section class="broadcast-stage" aria-label="بوابة المسابقة الرئيسية">
-<div class="broadcast-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="broadcast-copy"><div class="broadcast-kicker"><span class="broadcast-live-dot"></span> THE GRAND QUIZ <b>•</b> التحدّي الرئيسي</div><h1 id="welcome-title">هل أنت مستعد لتصبح<br><em>فارس المعرفة؟</em></h1><p>أجب، تقدّم، واجتز مستويات البطولة حتى تصل إلى قمة التحدّي.</p><div class="broadcast-actions"><button class="broadcast-primary" type="button" data-action="millionaire"><span>ادخل المسابقة الكبرى</span><b>←</b></button><button class="broadcast-secondary" type="button" data-action="rooms"><span>⚔</span> تحدّي الأصدقاء</button></div><div class="broadcast-proof"><span>15 سؤالاً متصاعداً</span><i></i><span>3 وسائل مساعدة</span><i></i><span>جائزة مليون نقطة</span></div></div>
-<div class="broadcast-emblem" aria-hidden="true"><div class="emblem-orbit orbit-a"></div><div class="emblem-orbit orbit-b"></div><div class="emblem-halo"></div><div class="emblem-crown">♛</div><div class="emblem-shield"><strong>ف</strong><small>المعرفة<br>قوة</small></div><div class="emblem-caption">FURSAN <b>•</b> QUIZ ARENA</div></div>
-<div class="broadcast-bottomline"><span>منصة التحدّي</span><strong>01 <i>/</i> 15</strong><span>الطريق إلى القمّة يبدأ بسؤال</span></div>
-</section>
-<section class="player-command-panel" aria-label="ملف المتسابق">
-<div class="player-command-main"><div class="player-avatar-large" id="home-player-avatar">ف</div><div class="player-command-identity"><span>المتسابق الحالي</span><strong id="welcome-name">أيها الفارس</strong><small><b id="level-title">الفارس المبتدئ</b><i></i> المستوى <b id="level-number">01</b></small></div></div>
-<div class="player-xp-command"><div class="player-xp-head"><span>نقاط الخبرة</span><strong><b id="stat-xp">0</b> XP</strong></div><div class="player-xp-track"><span id="level-fill"></span></div><div class="player-xp-foot"><span id="level-xp-label">0 / 500 XP</span><span id="level-next-label">500 نقطة للمستوى التالي</span></div></div>
-<div class="player-command-stats"><div><span>🔥</span><small>سلسلة الأيام</small><strong id="stat-streak">0</strong></div><div><span>🏆</span><small>أفضل نتيجة</small><strong id="stat-best">0</strong></div><div><span>♜</span><small>رتبتك</small><strong id="stat-level">1</strong></div></div>
-</section>
-<section class="home-event-board" aria-label="فعاليات اليوم">
-<article class="daily-feature-v20" id="home-daily-card"><div class="event-topline"><span class="event-live"><i></i> مهمة يومية</span><small>تتجدد كل يوم</small></div><div class="daily-feature-v20-copy"><span class="section-kicker">DAILY CHALLENGE</span><h2 id="home-daily-title">بوابة اليوم مفتوحة</h2><p id="home-daily-description">10 أسئلة في جولة واحدة. أكملها لتحصل على 100 نقطة خبرة إضافية.</p><div class="daily-feature-rewards"><span>10 أسئلة</span><span>20 ثانية</span><strong id="home-daily-reward">+100 XP</strong></div></div><div class="daily-feature-v20-art" aria-hidden="true"><span>☼</span><small>01 / DAY</small></div><button class="daily-feature-cta" id="home-daily-button" type="button" data-action="daily"><span id="home-daily-button-label">ابدأ مهمة اليوم</span><b>←</b></button><div class="daily-feature-status" id="home-daily-status">مهمة اليوم متاحة</div></article>
-<button class="event-tile event-speed" type="button" data-action="speed"><span class="event-tile-icon">ϟ</span><span class="event-tile-kicker">10 ثوانٍ لكل سؤال</span><strong>سباق السرعة</strong><small>حطّم رقمك القياسي</small><b>ابدأ السباق ←</b></button>
-<button class="event-tile event-team" type="button" data-action="rooms"><span class="event-tile-icon">⚔</span><span class="event-tile-kicker">2 إلى 8 متسابقين</span><strong>ساحة المواجهة</strong><small>الصقور ضد النمور</small><b>ادخل المواجهة ←</b></button>
-</section>
-<section class="home-arena-launch" aria-labelledby="home-arena-title"><div class="v20-section-heading"><div><span class="section-kicker">اختر طريقك</span><h2 id="home-arena-title">مسارات البطولة</h2><p>كل مسار يختبر جانباً مختلفاً من معرفتك.</p></div><span class="heading-stamp">4 ميادين</span></div>
-<div class="championship-grid">
-<button class="championship-card championship-quran category-card" type="button" data-category="quran"><span class="championship-number">01</span><span class="championship-icon">۞</span><span class="championship-copy"><strong>القرآن الكريم</strong><small>السور والآيات وعلوم القرآن</small><b class="category-count">18 سؤالاً</b></span><span class="championship-arrow">←</span></button>
-<button class="championship-card championship-seerah category-card" type="button" data-category="seerah"><span class="championship-number">02</span><span class="championship-icon">ﷺ</span><span class="championship-copy"><strong>السيرة النبوية</strong><small>المواقف والغزوات والشخصيات</small><b class="category-count">18 سؤالاً</b></span><span class="championship-arrow">←</span></button>
-<button class="championship-card championship-worship category-card" type="button" data-category="worship"><span class="championship-number">03</span><span class="championship-icon">☪</span><span class="championship-copy"><strong>العبادات والفقه</strong><small>أحكام ومعارف أساسية</small><b class="category-count">18 سؤالاً</b></span><span class="championship-arrow">←</span></button>
-<button class="championship-card championship-history category-card" type="button" data-category="history"><span class="championship-number">04</span><span class="championship-icon">✦</span><span class="championship-copy"><strong>التاريخ الإسلامي</strong><small>حضارة وشخصيات وأحداث</small><b class="category-count">18 سؤالاً</b></span><span class="championship-arrow">←</span></button>
-</div></section>
-<section class="season-progression-panel"><div class="season-progression-copy"><span class="section-kicker">رحلة المتسابق</span><h2>طريقك نحو لقب النخبة</h2><p id="home-campaign-next">وادي النور — بوابة النور</p><div class="season-progression-track"><span id="home-campaign-progress"></span></div><small><strong id="home-campaign-stars">0</strong> نجمة <i>•</i> <span id="home-campaign-completed">0 من 12 مرحلة</span></small></div><div class="season-progression-seal"><span>♛</span><small>ELITE<br>RANK</small></div><div class="season-progression-actions"><button class="btn btn-gold" type="button" data-action="campaign">تابع المراحل ←</button><button class="btn btn-outline" type="button" data-action="continue-campaign">واصل من حيث توقفت</button></div></section>
-<section class="home-personal-board"><article class="review-shortcut-v20"><div class="review-shortcut-mark">↗</div><div><span class="section-kicker">طوّر مستواك</span><h2>دفتر المراجعة</h2><p>ارجع إلى الأسئلة التي تحتاج مراجعتها.</p></div><div class="review-shortcut-action"><strong class="review-counter" id="review-home-count">0</strong><button class="btn btn-outline" type="button" data-action="review">افتح الدفتر ←</button></div></article><article class="bottom-insight-v20"><div class="v20-section-heading"><div><span class="section-kicker">إنجازاتك</span><h2>أوسمة المتسابق</h2></div><button class="text-link" type="button" data-action="profile">كل الأوسمة ←</button></div><div class="achievement-strip" id="achievement-strip"></div></article></section>
 </section>
 
 <section class="screen" id="screen-play" aria-labelledby="play-page-title">
