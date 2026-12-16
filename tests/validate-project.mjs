@@ -337,7 +337,7 @@ assert.ok(html.includes('class="rebirth-mode-grid"'));
 assert.ok(html.includes('id="home-player-avatar"'));
 assert.ok(html.includes('id="home-campaign-progress"'));
 assert.ok(html.includes('id="daily-missions-list"'));
-assert.ok(arenaRebirthCss.includes('KNOWLEDGE CHAMPION'));
+assert.ok(arenaRebirthCss.includes('.broadcast-stage'));
 assert.ok(arenaRebirthCss.includes('prefers-reduced-motion'));
 assert.ok(brandScript.includes('knightPaths'));
 assert.ok(brandScript.includes('mipmap-anydpi-v26/ic_launcher.xml'));
