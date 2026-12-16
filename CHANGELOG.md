@@ -1,3 +1,9 @@
+## 1.14.0 — Fursan World Arena
+- Rebuilt the home experience and mode selection into a competitive game arena with a custom knight illustration, match-focused calls to action, player status, and seasonal progression.
+- Reworked quiz, match intro, duel HUD, answer states, results, rooms, profile, and navigation styling into one consistent emerald-and-gold game system.
+- Preserved existing quiz data, campaign progress, daily rewards, room/Firebase logic, profile/history, bookmarks, and Android launcher icon resources.
+- Updated the service-worker cache and Android version metadata.
+
 ## 1.13.0 — Arena Rebirth
 - Rebuilt the home lobby into a focused game arena with four clear match modes, a daily quest, category arenas, trophy-road progress, and a player HUD.
 - Replaced the former book-like Android launcher mark with a knight-shield emblem for adaptive and legacy Android launchers; refreshed the web app icon.
