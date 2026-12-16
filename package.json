@@ -5,7 +5,7 @@
   "type": "module",
   "description": "فرسان المعرفة V1 — لعبة مسابقات تنافسية بساحة مواجهة وخصم آلي",
   "scripts": {
-    "test": "node --check www/app.js && node --check www/progression.js && node --check www/native-bridge.js && node tests/validate-questions.mjs && node tests/validate-progression.mjs && node tests/validate-project.mjs",
+    "test": "node --check www/app.js && node --check www/progression.js && node --check www/native-bridge.js && node --check scripts/configure-gradle-mirrors.mjs && node tests/validate-questions.mjs && node tests/validate-progression.mjs && node tests/validate-project.mjs",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:debug": "cd android && ./gradlew assembleDebug",

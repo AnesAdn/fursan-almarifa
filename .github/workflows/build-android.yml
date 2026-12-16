@@ -51,11 +51,14 @@ jobs:
       - name: Sync web app into Android
         run: npx cap sync android
 
+      - name: Configure Maven mirrors
+        run: node scripts/configure-gradle-mirrors.mjs android
+
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --refresh-dependencies
 
       - name: Upload APK
         uses: actions/upload-artifact@v7

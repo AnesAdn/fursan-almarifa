@@ -20,6 +20,7 @@ const manifest = JSON.parse(read('www/manifest.webmanifest'));
 const capacitor = JSON.parse(read('capacitor.config.json'));
 const rules = JSON.parse(read('firebase-rules.json'));
 const workflow = read('.github/workflows/build-android.yml');
+const gradleMirrorScript = read('scripts/configure-gradle-mirrors.mjs');
 
 assert.match(html, /<html lang="ar" dir="rtl">/);
 assert.match(html, /href="mobile\.css"/);
@@ -284,3 +285,9 @@ assert.ok(arenaGameCss.includes('body.arena-v21[data-screen=quiz] .topbar'));
 assert.ok(arenaGameCss.includes('.game-lobby-home'));
 assert.ok(arenaGameCss.includes('.duel-arena'));
 assert.ok(arenaGameCss.includes('.result-duel'));
+
+assert.match(workflow, /configure-gradle-mirrors\\.mjs android/);
+assert.match(workflow, /--refresh-dependencies/);
+assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/public/);
+assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/google/);
+assert.match(gradleMirrorScript, /maven\\.aliyun\\.com\\/repository\\/gradle-plugin/);
