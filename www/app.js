@@ -931,7 +931,7 @@ function answerQuestion(choice, timedOut = false, confirmed = false) {
   }
   renderQuizStreak();
   renderArenaHUD();
-  $('.answer-option').forEach((button, index) => {
+  $$('.answer-option').forEach((button, index) => {
     button.disabled = true;
     if (index === question.correct) button.classList.add('correct');
     if (index === choice && !isCorrect) button.classList.add('wrong');
