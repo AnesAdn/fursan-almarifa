@@ -1,0 +1,172 @@
+/* Fursan Arena 1.16 — match presentation system */
+:root{--s16-night:#06100d;--s16-panel:#0d2118;--s16-gold:#e7c778;--s16-gold-bright:#ffe6a4;--s16-line:#d9b66d42;--s16-text:#f7f5ed;--s16-muted:#a9b9ad}
+.arena-season16{--rb-gold:#e7c778;--rb-gold2:#ffe6a4}
+.arena-season16 #screen-quiz{width:100%;max-width:100%;padding:0 0 22px}
+.arena-season16 .arena-match-shell{position:relative;isolation:isolate;width:min(100%,980px);margin:0 auto;padding:15px 17px 20px;border:1px solid #e7c7782c;border-radius:27px;background:radial-gradient(ellipse at 50% 0%,#24523955,transparent 42%),linear-gradient(165deg,#0d211a,#08140f 68%,#07100d);box-shadow:0 28px 85px #0008,inset 0 1px #ffffff10;overflow:hidden}
+.arena-season16 .arena-match-shell:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.19;background:linear-gradient(90deg,transparent 49.8%,#d5b96b20 50%,transparent 50.2%),repeating-linear-gradient(0deg,transparent 0 54px,#ffffff08 55px,transparent 56px)}
+.arena-season16 .arena-match-shell:after{content:"";position:absolute;top:-170px;left:50%;width:450px;height:260px;transform:translateX(-50%);border-radius:50%;background:#56a76a12;filter:blur(48px);pointer-events:none}
+.arena-season16 .quiz-broadcast-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;top:auto;margin:0;padding:5px 2px 14px;border:0;border-bottom:1px solid #e7c77824;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.arena-season16 .quiz-broadcast-brand{gap:11px}
+.arena-season16 .quiz-broadcast-mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid #f2d48a88;border-radius:14px;background:linear-gradient(145deg,#f6df9d,#9a7138);color:#17261b;font-size:22px;box-shadow:0 7px 22px #d7b46a25}
+.arena-season16 .quiz-broadcast-brand small{font-size:8px;letter-spacing:1.7px;color:#e9ca7d}
+.arena-season16 .quiz-broadcast-brand strong{font-size:14px;font-weight:950;color:#fff8e9}
+.arena-season16 .quiz-broadcast-brand em{font-size:10px;color:#a9b9ad}
+.arena-season16 .timer-chip{min-width:67px;min-height:67px;display:grid;align-content:center;justify-items:center;gap:0;border:1px solid #e8c7778a;border-radius:19px;background:radial-gradient(circle at 50% 25%,#3b5134,#102117 72%);box-shadow:0 0 0 5px #e7c7780c,0 10px 30px #0005;color:#ffe6a4}
+.arena-season16 .timer-chip strong{font-size:24px;font-weight:1000;line-height:1.1;font-variant-numeric:tabular-nums}
+.arena-season16 .timer-chip small{font-size:9px;color:#c6b991}
+.arena-season16 .timer-chip .timer-dot{width:5px;height:5px;border-radius:50%;background:#9af0a9;box-shadow:0 0 10px #9af0a9;margin-bottom:3px}
+.arena-season16 .timer-chip.urgent{border-color:#ff8177;background:radial-gradient(circle at 50% 25%,#74372d,#27100f 72%);color:#ffd1c8;animation:s16-pulse .7s ease-in-out infinite alternate}
+@keyframes s16-pulse{to{box-shadow:0 0 0 7px #ef65551c,0 0 28px #ef655533}}
+.arena-season16 .arena-match-intel{position:relative;z-index:1;display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.8fr);align-items:center;gap:15px;margin:13px 0 12px;padding:13px 15px;border:1px solid #e7c7782b;border-radius:17px;background:linear-gradient(100deg,#183526,#0c1a13 68%);box-shadow:inset 0 1px #ffffff0b}
+.arena-season16 .arena-match-meta{display:grid;justify-items:start;gap:7px}
+.arena-season16 .arena-live-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid #75d39a45;border-radius:30px;background:#63ca8720;color:#b8f0c6;font-size:9px;font-weight:900}
+.arena-season16 .arena-live-pill i{width:6px;height:6px;border-radius:50%;background:#78e49b;box-shadow:0 0 0 4px #78e49b20,0 0 12px #78e49b;animation:s16-live 1.6s ease-in-out infinite}
+@keyframes s16-live{50%{opacity:.4;box-shadow:0 0 0 2px #78e49b18}}
+.arena-season16 .arena-season-label{font-size:9px;color:#92a89a}
+.arena-season16 .arena-match-meta>strong{font-size:14px;font-weight:950;color:#ffe6a4}
+.arena-season16 .arena-match-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.arena-season16 .arena-match-metrics article{display:grid;justify-items:center;gap:2px;min-width:0;padding:8px 5px;border:1px solid #ffffff12;border-radius:12px;background:#06130c75}
+.arena-season16 .arena-match-metrics small{font-size:8px;color:#9db0a1}
+.arena-season16 .arena-match-metrics strong{font-size:20px;font-weight:1000;line-height:1.2;color:#ffe4a0;font-variant-numeric:tabular-nums}
+.arena-season16 .arena-match-metrics span{font-size:8px;color:#b1bcb2}
+.arena-season16 .quiz-progress-wrap{position:relative;z-index:1;margin:0 0 15px;padding:0 3px 8px;background:transparent;border:0;box-shadow:none}
+.arena-season16 .quiz-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;color:#b4c1b6;font-size:10px}
+.arena-season16 .quiz-progress-meta span:last-child{color:#ffe6a4;font-weight:900}
+.arena-season16 .quiz-progress{height:7px;border-radius:20px;background:#ffffff16;box-shadow:inset 0 1px 3px #0008}
+.arena-season16 .quiz-progress span{border-radius:inherit;background:linear-gradient(90deg,#76c48b,#f3d68c);box-shadow:0 0 14px #e7c77877;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.arena-season16 .studio-play-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:start}
+.arena-season16 .game-arena-column{min-width:0}
+.arena-season16 .duel-arena{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:stretch;gap:9px;margin:0 0 13px;padding:10px;border:1px solid #e7c77830;border-radius:18px;background:linear-gradient(100deg,#123321,#0b1a13)}
+.arena-season16 .duel-player-card{position:relative;min-width:0;display:grid;grid-template-columns:43px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid #ffffff13;border-radius:13px;background:#07150f99}
+.arena-season16 .duel-avatar{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#f4d98f,#98713b);color:#17251b;font-size:19px}
+.arena-season16 .duel-player-copy{min-width:0;display:grid;gap:3px}
+.arena-season16 .duel-player-copy small{font-size:8px;color:#a5b6a8}
+.arena-season16 .duel-player-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#fff2d1}
+.arena-season16 .duel-player-copy span{font-size:8px;color:#9ab09f}
+.arena-season16 .duel-score-block{display:grid;justify-items:center;gap:1px}
+.arena-season16 .duel-score-block strong{font-size:16px;color:#f7d98c;font-variant-numeric:tabular-nums}
+.arena-season16 .duel-score-block small{font-size:7px;color:#91a396}
+.arena-season16 .duel-vs-core{display:grid;align-content:center;justify-items:center;gap:2px}
+.arena-season16 .duel-vs-core small{font-size:7px;letter-spacing:1px;color:#b7a16c}
+.arena-season16 .duel-vs-core strong{font-size:15px;color:#f0d48c}
+.arena-season16 .duel-vs-core span,.arena-season16 .duel-vs-core em{font-size:8px;color:#91a396;font-style:normal;text-align:center}
+.arena-season16 .duel-meter{grid-column:1/-1;height:4px;border-radius:9px;background:#ffffff12;overflow:hidden}
+.arena-season16 .duel-meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7cc88d,#edcb7b);transition:width .35s ease}
+.arena-season16 .question-stage{position:relative;margin:0 auto;padding:21px 22px 20px;border:1px solid #e7c77842;border-radius:22px;background:linear-gradient(150deg,#132c20,#0b1913 72%);box-shadow:0 17px 40px #0005,inset 0 1px #ffffff13;overflow:hidden}
+.arena-season16 .question-stage:before{content:"";position:absolute;top:-65px;inset-inline-end:-45px;width:180px;height:180px;border:1px solid #e7c7781c;border-radius:50%;box-shadow:0 0 0 16px #e7c77808,0 0 0 34px #e7c77805;pointer-events:none}
+.arena-season16 .question-stage-topline{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #ffffff12}
+.arena-season16 .question-kicker{display:flex;align-items:center;gap:8px;color:#d7c38d;font-size:10px}
+.arena-season16 .question-diamond{color:#f2d58c;font-size:16px}
+.arena-season16 .question-mode-tag{padding:6px 9px;border:1px solid #e7c77845;border-radius:8px;background:#e7c77812;color:#ffe6a4;font-size:9px;font-weight:900}
+.arena-season16 .question-action-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;margin-top:4px}
+.arena-season16 .question-bookmark{border:0;background:transparent;color:#c8d0c6;font-size:10px}
+.arena-season16 .question-bookmark[aria-pressed="true"]{color:#ffe6a4}
+.arena-season16 .quiz-combo{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid #e4bd6940;border-radius:30px;background:#e4bd6916;color:#ffe6a4}
+.arena-season16 .question-prompt-frame{position:relative;z-index:1;margin:10px 0 17px;padding:19px 12px 21px;text-align:center;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#e7c77812,transparent 70%)}
+.arena-season16 .question-prompt-label{display:inline-flex;align-items:center;gap:7px;color:#e3c77c;font-size:9px;font-weight:900}
+.arena-season16 .question-prompt-label:before,.arena-season16 .question-prompt-label:after{content:"";width:20px;height:1px;background:#e7c77865}
+.arena-season16 .question-title{max-width:760px;margin:12px auto 9px;font-size:clamp(21px,3vw,32px);line-height:1.7;font-weight:950;color:#fff9e9;text-wrap:pretty}
+.arena-season16 .question-hint{margin:0;color:#9eafa2;font-size:10px}
+.arena-season16 .answers-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.arena-season16 .answer-option{position:relative;display:flex;align-items:center;gap:11px;min-width:0;min-height:65px;padding:11px 13px;border:1px solid #d8c48c30;border-radius:15px;background:linear-gradient(100deg,#10251a,#0b1a13);color:#f3f1e8;text-align:right;box-shadow:inset 0 1px #ffffff0a;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.arena-season16 .answer-option:not(:disabled):hover{transform:translateY(-2px);border-color:#e8c7779c;background:linear-gradient(100deg,#1a3b28,#10251a);box-shadow:0 8px 20px #0003}
+.arena-season16 .answer-option:focus-visible{outline:2px solid #ffe6a4;outline-offset:3px}
+.arena-season16 .answer-letter{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #e7c7784c;border-radius:10px;background:#e7c77812;color:#ffe6a4;font-size:14px;font-weight:950}
+.arena-season16 .answer-text{min-width:0;font-size:13px;line-height:1.65;font-weight:750}
+.arena-season16 .answer-option.correct{border-color:#7fe0a1;background:linear-gradient(100deg,#155b37,#0d2c1c);box-shadow:0 0 0 2px #7fe0a11b,0 0 23px #5bdc8a20}
+.arena-season16 .answer-option.correct .answer-letter{border-color:#a0edb6;background:#8ae5a6;color:#092116}
+.arena-season16 .answer-option.wrong{border-color:#fa8c81;background:linear-gradient(100deg,#54231f,#241313);box-shadow:0 0 0 2px #ef706018}
+.arena-season16 .answer-option.wrong .answer-letter{border-color:#f49a8f;background:#e8786b;color:#24100d}
+.arena-season16 .answer-option:disabled{cursor:default;opacity:.86}
+.arena-season16 .answer-feedback{position:relative;z-index:1;display:flex;align-items:flex-start;gap:12px;margin:13px 0 0;padding:13px 14px;border:1px solid #68d99265;border-radius:14px;background:linear-gradient(110deg,#16442a,#0b2417)}
+.arena-season16 .answer-feedback.is-wrong{border-color:#e47c7270;background:linear-gradient(110deg,#4b2822,#211513)}
+.arena-season16 .feedback-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#80df9b;color:#092116;font-size:20px;font-weight:1000}
+.arena-season16 .answer-feedback.is-wrong .feedback-icon{background:#ef8b7e;color:#27100d}
+.arena-season16 .feedback-copy{min-width:0}
+.arena-season16 .feedback-copy strong{font-size:12px;color:#e7f7e9}
+.arena-season16 .feedback-copy p{margin:4px 0;color:#c5d4c6;font-size:11px;line-height:1.7}
+.arena-season16 .feedback-copy small{color:#98b09f;font-size:9px}
+.arena-season16 .btn-next{width:100%;min-height:50px;margin-top:12px;border-radius:14px;background:linear-gradient(105deg,#f2d88f,#c18e43);color:#14251a;font-weight:1000;box-shadow:0 10px 25px #d2ad5c26}
+.arena-season16 .btn-next:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.arena-season16 .showdown-banner{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;border:1px solid #f0ca70a0;border-radius:15px;background:linear-gradient(100deg,#5a3f18,#1c2717);box-shadow:0 0 25px #e4bd6920}
+.arena-season16 .showdown-emblem{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffedb4,#b78331);color:#1c2717;font-size:21px}
+.arena-season16 .showdown-banner>div{min-width:0;display:grid;gap:2px;flex:1}
+.arena-season16 .showdown-banner small{font-size:8px;letter-spacing:1px;color:#f8df9d}
+.arena-season16 .showdown-banner strong{font-size:14px;color:#fff1c9}
+.arena-season16 .showdown-banner p{margin:0;color:#d5c59c;font-size:9px}
+.arena-season16 .showdown-banner>b{font-size:20px;color:#ffe49c}
+.arena-season16 .arena-match-shell.is-showdown{border-color:#e9c46b8c;box-shadow:0 28px 85px #0008,0 0 40px #e0b94a17,inset 0 1px #ffffff18}
+.arena-season16 .arena-match-shell.is-showdown .arena-match-meta>strong{color:#ffdf83}
+.arena-season16 .campaign-powerups,.arena-season16 .million-lifelines{position:relative;z-index:1;margin:9px 0;padding:11px;border:1px solid #d9b66d38;border-radius:14px;background:#08170f}
+.arena-season16 .powerup-button,.arena-season16 .lifeline-button{border-radius:11px;border-color:#d9b66d42;background:#14291e}
+.arena-season16 .quiz-footer{display:flex;justify-content:space-between;gap:9px;margin:14px 3px 0;padding-top:12px;border-top:1px solid #ffffff12;color:#8fa294;font-size:9px}
+.arena-season16 .quiz-footer i{color:#d8b967;font-style:normal}
+.arena-season16 .result-screen-v20 .result-card{position:relative;overflow:hidden;border:1px solid #e7c77850;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,#e7c77818,transparent 48%),linear-gradient(150deg,#153326,#09150f);box-shadow:0 25px 65px #0008}
+.arena-season16 .result-screen-v20 .result-medal{box-shadow:0 0 0 9px #e7c77813,0 12px 32px #0005;background:linear-gradient(145deg,#ffebb0,#a87935);color:#18241b}
+.arena-season16 .result-screen-v20 .result-score strong{color:#ffe6a4;text-shadow:0 5px 25px #e7c77830;font-variant-numeric:tabular-nums}
+.arena-season16 .result-screen-v20 .result-stats>div{border:1px solid #e7c77825;border-radius:13px;background:#0a1b12}
+.arena-season16 .result-screen-v20 .result-stats strong{color:#f4d88f}
+.arena-season16 .result-screen-v20 .result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:17px}
+.arena-season16 .result-screen-v20 .result-actions button{min-height:47px;border-radius:13px;font-weight:900}
+.arena-season16 .result-screen-v20 .result-actions button:first-child{grid-column:1/-1}
+.arena-season16 .result-screen-v20 .review-panel{border:1px solid #e7c7782c;border-radius:20px;background:#0b1b13}
+.arena-season16 button{touch-action:manipulation}
+@media(max-width:700px){
+ .arena-season16 #screen-quiz{padding-bottom:10px}
+ .arena-season16 .arena-match-shell{padding:10px 10px 14px;border-radius:19px}
+ .arena-season16 .quiz-broadcast-top{padding-bottom:10px}
+ .arena-season16 .quiz-broadcast-mark{width:37px;height:37px;border-radius:11px;font-size:19px}
+ .arena-season16 .quiz-broadcast-brand{gap:8px}
+ .arena-season16 .quiz-broadcast-brand strong{font-size:12px}
+ .arena-season16 .quiz-broadcast-brand small{font-size:7px}
+ .arena-season16 .timer-chip{min-width:57px;min-height:57px;border-radius:15px}
+ .arena-season16 .timer-chip strong{font-size:21px}
+ .arena-season16 .arena-match-intel{grid-template-columns:1fr;gap:9px;margin:10px 0;padding:10px;border-radius:14px}
+ .arena-season16 .arena-match-meta{grid-template-columns:auto 1fr;align-items:center;gap:5px 8px}
+ .arena-season16 .arena-season-label{justify-self:end}
+ .arena-season16 .arena-match-meta>strong{grid-column:1/-1;font-size:12px}
+ .arena-season16 .arena-match-metrics{gap:6px}
+ .arena-season16 .arena-match-metrics article{padding:7px 4px;border-radius:10px}
+ .arena-season16 .arena-match-metrics strong{font-size:17px}
+ .arena-season16 .studio-play-layout{gap:9px}
+ .arena-season16 .duel-arena{grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);gap:5px;margin-bottom:9px;padding:6px;border-radius:14px}
+ .arena-season16 .duel-player-card{grid-template-columns:30px minmax(0,1fr);gap:5px;padding:7px;border-radius:10px}
+ .arena-season16 .duel-avatar{width:29px;height:29px;border-radius:9px;font-size:15px}
+ .arena-season16 .duel-player-copy small{font-size:7px}
+ .arena-season16 .duel-player-copy strong{font-size:9px}
+ .arena-season16 .duel-player-copy span{font-size:7px}
+ .arena-season16 .duel-score-block{grid-column:1/-1;grid-row:2;justify-items:start;display:flex;align-items:baseline;gap:4px}
+ .arena-season16 .duel-score-block strong{font-size:13px}
+ .arena-season16 .duel-meter{grid-column:1/-1}
+ .arena-season16 .duel-vs-core strong{font-size:11px}
+ .arena-season16 .duel-vs-core span,.arena-season16 .duel-vs-core em{font-size:7px}
+ .arena-season16 .question-stage{padding:14px 11px 13px;border-radius:17px}
+ .arena-season16 .question-stage-topline{padding-bottom:9px}
+ .arena-season16 .question-kicker{gap:5px;font-size:8px}
+ .arena-season16 .question-mode-tag{padding:5px 7px;font-size:8px}
+ .arena-season16 .question-action-row{min-height:32px}
+ .arena-season16 .question-bookmark{font-size:9px}
+ .arena-season16 .question-prompt-frame{margin:6px 0 10px;padding:12px 4px}
+ .arena-season16 .question-title{font-size:19px;line-height:1.75;margin:7px auto}
+ .arena-season16 .question-hint{font-size:9px}
+ .arena-season16 .answers-grid{grid-template-columns:1fr;gap:7px}
+ .arena-season16 .answer-option{min-height:55px;padding:8px 10px;border-radius:12px;gap:9px}
+ .arena-season16 .answer-letter{flex-basis:31px;width:31px;height:31px;border-radius:9px;font-size:12px}
+ .arena-season16 .answer-text{font-size:11px;line-height:1.55}
+ .arena-season16 .answer-feedback{padding:10px;border-radius:12px}
+ .arena-season16 .feedback-copy strong{font-size:11px}
+ .arena-season16 .feedback-copy p{font-size:10px}
+ .arena-season16 .quiz-footer{font-size:8px;flex-wrap:wrap}
+ .arena-season16 .result-screen-v20 .result-card{padding:20px 13px;border-radius:19px}
+ .arena-season16 .result-screen-v20 .result-actions{gap:7px}
+}
+@media(max-width:360px){
+ .arena-season16 .arena-match-shell{padding-inline:8px}
+ .arena-season16 .arena-season-label{font-size:8px}
+ .arena-season16 .arena-match-metrics small,.arena-season16 .arena-match-metrics span{font-size:7px}
+ .arena-season16 .duel-arena{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}
+ .arena-season16 .question-title{font-size:17px}
+ .arena-season16 .result-screen-v20 .result-actions{grid-template-columns:1fr}
+ .arena-season16 .result-screen-v20 .result-actions button:first-child{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){.arena-season16 *, .arena-season16 *:before, .arena-season16 *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

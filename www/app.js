@@ -560,6 +560,23 @@ function startQuiz(category = 'all', mode = 'classic', requestedLength = null) {
   renderQuestion();
   startMatchIntro();
 }
+function renderArenaHUD() {
+  if (!game) return;
+  const currentRound = $('#arena-round-current');
+  const roundTotal = $('#arena-round-total');
+  const currentScore = $('#arena-current-score');
+  const currentStreak = $('#arena-current-streak');
+  const matchStatus = $('#arena-match-status');
+  const shell = $('#arena-match-shell');
+  const roundNumber = game.index + 1;
+  const showdown = isShowdownRound(roundNumber, game.mode);
+  if (currentRound) currentRound.textContent = roundNumber.toLocaleString('ar', { minimumIntegerDigits: 2, useGrouping: false });
+  if (roundTotal) roundTotal.textContent = 'من ' + game.questions.length.toLocaleString('ar');
+  if (currentScore) currentScore.textContent = game.score.toLocaleString('ar');
+  if (currentStreak) currentStreak.textContent = game.streak.toLocaleString('ar');
+  if (matchStatus) matchStatus.textContent = game.mode === 'millionaire' ? 'اختبار القمة' : showdown ? 'جولة الحسم' : game.mode === 'speed' ? 'سباق البرق' : game.mode === 'daily' ? 'مهمة اليوم' : game.mode === 'campaign' ? 'رحلة الفارس' : 'المواجهة الكبرى';
+  if (shell) shell.classList.toggle('is-showdown', showdown);
+}
 function renderQuestion() {
   if (!game) return;
   game.selectedChoice = null;
@@ -576,6 +593,7 @@ function renderQuestion() {
   const level = ['سهل', 'متوسط', 'متقدّم'][Math.min(2, Math.max(0, question.level - 1))];
   $('#question-counter').textContent = `السؤال ${game.index + 1} من ${game.questions.length}`;
   $('#quiz-score').textContent = `${game.score.toLocaleString('ar')} نقطة`;
+  renderArenaHUD();
   $('#quiz-progress-fill').style.width = `${(game.index / game.questions.length) * 100}%`;
   $('.quiz-progress').setAttribute('aria-valuemax', String(game.questions.length));
   $('.quiz-progress').setAttribute('aria-valuenow', String(game.index));
@@ -912,7 +930,8 @@ function answerQuestion(choice, timedOut = false, confirmed = false) {
     renderPrizeLadder();
   }
   renderQuizStreak();
-  $$('.answer-option').forEach((button, index) => {
+  renderArenaHUD();
+  $('.answer-option').forEach((button, index) => {
     button.disabled = true;
     if (index === question.correct) button.classList.add('correct');
     if (index === choice && !isCorrect) button.classList.add('wrong');
